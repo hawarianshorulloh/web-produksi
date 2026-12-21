@@ -4,57 +4,110 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Produksi Industri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="bg-glow"></div>
+
+  <header class="navbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>ProdTech</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#produksi">Produksi</a>
+      <a href="#stok">Stok</a>
+      <a href="#qc">QC</a>
+      <a href="#laporan-sec">Laporan</a>
+    </nav>
+  </header>
+
   <main class="container">
-    <h1>Sistem Produksi Industri</h1>
-    <p class="sub">Data tersimpan otomatis di browser (localStorage)</p>
-
-    <section class="card">
-      <h2>1. Data Produksi</h2>
-      <form id="formProduksi" class="row">
-        <input id="namaProduk" type="text" placeholder="Nama produk (cth: Kursi_Kayu)" required />
-        <select id="hariProduksi">
-          <option value="1">Senin</option>
-          <option value="2">Selasa</option>
-          <option value="3">Rabu</option>
-          <option value="4">Kamis</option>
-          <option value="5">Jumat</option>
-        </select>
-        <input id="jumlahProduksi" type="number" min="1" placeholder="Jumlah unit" required />
-        <button type="submit">Catat</button>
-      </form>
-      <div id="listProduksi"></div>
-    </section>
-
-    <section class="card">
-      <h2>2. Stok Bahan Baku</h2>
-      <form id="formStok" class="row">
-        <input id="tambahStok" type="number" min="1" placeholder="Tambah bahan baku" required />
-        <button type="submit">Tambah Stok</button>
-      </form>
-      <p id="statusStok"></p>
-    </section>
-
-    <section class="card">
-      <h2>3. Quality Control (QC)</h2>
-      <form id="formReject" class="row">
-        <input id="inputReject" type="number" min="0" placeholder="Jumlah reject" required />
-        <button type="submit">Catat Reject</button>
-      </form>
-      <p id="statusQC"></p>
-    </section>
-
-    <section class="card">
-      <h2>4. Laporan & Keuntungan</h2>
-      <div id="laporan"></div>
-      <div class="row" style="margin-top: 12px;">
-        <button id="btnExport" type="button">Export CSV</button>
-        <button id="btnReset" type="button" class="danger">Reset Data</button>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <span class="pill">Smart Production System</span>
+        <h1>Kendali Produksi <span>Modern & Elegan</span></h1>
+        <p class="hero-sub">
+          Pantau data produksi harian, stok bahan baku, quality control, serta kalkulasi laba/rugi secara real-time dalam satu dashboard 3D glassmorphism.
+        </p>
+        <div class="hero-actions">
+          <a href="#produksi" class="btn-primary">Mulai Kelola</a>
+          <a href="#laporan-sec" class="btn-ghost">Lihat Laporan</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="hero.jpg" alt="Model Sistem Produksi Industri" />
       </div>
     </section>
+
+    <!-- Grid Dashboard -->
+    <div class="grid">
+      <section id="produksi" class="card">
+        <div class="card-head">
+          <h2>1. Data Produksi</h2>
+          <span class="tag">Harian</span>
+        </div>
+        <form id="formProduksi" class="form-stack">
+          <input id="namaProduk" type="text" placeholder="Nama produk (cth: Kursi_Kayu)" required />
+          <div class="row-2">
+            <select id="hariProduksi">
+              <option value="1">Senin</option>
+              <option value="2">Selasa</option>
+              <option value="3">Rabu</option>
+              <option value="4">Kamis</option>
+              <option value="5">Jumat</option>
+            </select>
+            <input id="jumlahProduksi" type="number" min="1" placeholder="Jumlah unit" required />
+          </div>
+          <button type="submit" class="btn-primary full">Catat Produksi</button>
+        </form>
+        <div id="listProduksi" class="list-box"></div>
+      </section>
+
+      <div class="stack-col">
+        <section id="stok" class="card">
+          <div class="card-head">
+            <h2>2. Stok Bahan Baku</h2>
+            <span class="tag">Inventori</span>
+          </div>
+          <form id="formStok" class="row">
+            <input id="tambahStok" type="number" min="1" placeholder="Tambah bahan baku" required />
+            <button type="submit" class="btn-primary">Tambah</button>
+          </form>
+          <p id="statusStok" class="status-pill"></p>
+        </section>
+
+        <section id="qc" class="card">
+          <div class="card-head">
+            <h2>3. Quality Control (QC)</h2>
+            <span class="tag">Inspeksi</span>
+          </div>
+          <form id="formReject" class="row">
+            <input id="inputReject" type="number" min="0" placeholder="Jumlah reject" required />
+            <button type="submit" class="btn-primary">Catat</button>
+          </form>
+          <p id="statusQC" class="status-pill"></p>
+        </section>
+
+        <section id="laporan-sec" class="card">
+          <div class="card-head">
+            <h2>4. Laporan & Keuntungan</h2>
+            <span class="tag">Finansial</span>
+          </div>
+          <div id="laporan" class="laporan-box"></div>
+          <div class="row" style="margin-top: 14px;">
+            <button id="btnExport" type="button" class="btn-ghost">Export CSV</button>
+            <button id="btnReset" type="button" class="btn-danger">Reset Data</button>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
+
   <script src="app.js"></script>
 </body>
 </html>
