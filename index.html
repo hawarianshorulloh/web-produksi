@@ -10,10 +10,10 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     :root {
-      --border: rgba(186, 230, 253, 0.34);
+      --border: rgba(125, 211, 252, 0.22);
       --accent: #38bdf8;
       --text: #f8fafc;
-      --muted: #cbd5e1;
+      --muted: #94a3b8;
     }
 
     * { box-sizing: border-box; }
@@ -22,7 +22,7 @@
       margin: 0;
       font-family: 'Inter', sans-serif;
       color: var(--text);
-      background: radial-gradient(circle at 82% 16%, #2563eb 0%, #0f294a 45%, #09162b 100%);
+      background: #020611;
       overflow-x: hidden;
     }
 
@@ -30,10 +30,10 @@
       position: fixed;
       top: 0;
       left: 0;
-      height: 3.5px;
+      height: 3px;
       width: 0%;
-      background: linear-gradient(90deg, #7dd3fc, #38bdf8, #93c5fd);
-      box-shadow: 0 0 14px #7dd3fc;
+      background: linear-gradient(90deg, #38bdf8, #3b82f6, #818cf8);
+      box-shadow: 0 0 12px #38bdf8;
       z-index: 100;
     }
 
@@ -42,21 +42,18 @@
       inset: 0;
       width: 100vw;
       height: 100vh;
-      z-index: -1;
+      z-index: -2;
       pointer-events: none;
     }
 
-    .ambient-wash {
+    .vignette {
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(circle at 18% 25%, rgba(56, 189, 248, 0.22), transparent 45%),
-        radial-gradient(circle at 85% 75%, rgba(99, 102, 241, 0.2), transparent 50%);
+      background: radial-gradient(circle at center, transparent 35%, rgba(2, 6, 17, 0.78) 100%);
       pointer-events: none;
       z-index: -1;
     }
 
-    /* Navbar */
     .navbar {
       position: fixed;
       top: 16px;
@@ -69,10 +66,10 @@
       justify-content: space-between;
       align-items: center;
       border-radius: 999px;
-      background: rgba(15, 39, 74, 0.62);
-      border: 1px solid rgba(186, 230, 253, 0.28);
+      background: rgba(6, 13, 28, 0.65);
+      border: 1px solid rgba(148, 197, 255, 0.18);
       backdrop-filter: blur(18px);
-      box-shadow: 0 14px 36px rgba(2, 12, 27, 0.35);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
     .brand {
@@ -81,18 +78,20 @@
       gap: 10px;
       font-weight: 700;
       font-size: 0.88rem;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
+
     .brand .dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: #7dd3fc;
-      box-shadow: 0 0 14px #7dd3fc;
+      background: linear-gradient(135deg, #7dd3fc, #2563eb);
+      box-shadow: 0 0 14px #38bdf8;
     }
+
     .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
     .nav-links a {
-      color: #dbeafe;
+      color: var(--muted);
       text-decoration: none;
       font-size: 0.84rem;
       font-weight: 500;
@@ -106,202 +105,125 @@
     }
 
     .scene {
-      min-height: 98vh;
+      min-height: 100vh;
       display: flex;
       align-items: center;
-      padding: 110px 0 50px;
-      perspective: 1600px;
+      padding: 110px 0 60px;
     }
 
-    /* Hero tanpa kotak pembungkus foto */
-    .hero-free {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 32px;
-      align-items: center;
-      will-change: transform;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #e0f2fe;
-      background: rgba(56, 189, 248, 0.22);
-      border: 1px solid rgba(186, 230, 253, 0.45);
-      margin-bottom: 18px;
-    }
-
-    h1 {
-      font-size: clamp(2.1rem, 4.3vw, 3.35rem);
-      line-height: 1.07;
-      margin: 0 0 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #ffffff, #bae6fd, #7dd3fc);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 10px 30px rgba(14, 165, 233, 0.25);
-    }
-
-    .meta {
-      margin: 0 0 18px;
-      font-size: 1.06rem;
-      line-height: 1.55;
-      color: #f1f5f9;
-    }
-    .meta strong { color: #7dd3fc; }
-
-    .sub {
-      color: var(--muted);
-      font-size: 0.97rem;
-      line-height: 1.65;
-      margin: 0 0 28px;
-      max-width: 540px;
-    }
-
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-
-    /* Model foto keluar bebas (tanpa border/box) */
-    .model-stage {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      min-height: 440px;
-      transform-style: preserve-3d;
-      will-change: transform;
-    }
-
-    .model-halo {
-      position: absolute;
-      width: 390px;
-      height: 390px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(125, 211, 252, 0.42), rgba(37, 99, 235, 0.14) 55%, transparent 72%);
-      filter: blur(16px);
-      z-index: 0;
-    }
-
-    .model-cutout {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 470px;
-      height: 460px;
-      object-fit: cover;
-      object-position: center 14%;
-      -webkit-mask-image:
-        linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.85) 14%, #000 32%),
-        radial-gradient(ellipse 72% 85% at 52% 48%, #000 66%, transparent 100%);
-      -webkit-mask-composite: source-in;
-      mask-image:
-        linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.85) 14%, #000 32%),
-        radial-gradient(ellipse 72% 85% at 52% 48%, #000 66%, transparent 100%);
-      mask-composite: intersect;
-      filter: drop-shadow(0 28px 45px rgba(2, 12, 27, 0.55)) contrast(1.04) brightness(1.05);
-      pointer-events: none;
-    }
-
-    .model-caption {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 2;
-      white-space: nowrap;
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #f0f9ff;
-      background: rgba(15, 41, 74, 0.65);
-      border: 1px solid rgba(186, 230, 253, 0.45);
-      backdrop-filter: blur(10px);
-    }
-
-    /* Panel modul yang ikut bergerak 3D saat scroll & hover */
     .glass-panel {
       position: relative;
       width: 100%;
       border-radius: 28px;
       padding: 44px;
-      background: linear-gradient(135deg, rgba(23, 59, 107, 0.62), rgba(11, 29, 58, 0.74));
+      background: linear-gradient(135deg, rgba(10, 22, 44, 0.68), rgba(4, 10, 22, 0.78));
       border: 1px solid var(--border);
       backdrop-filter: blur(22px);
-      box-shadow: 0 30px 75px rgba(2, 12, 27, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       overflow: hidden;
-      transform-style: preserve-3d;
-      will-change: transform;
-      transition: border-color 0.25s ease;
     }
-    .glass-panel:hover { border-color: rgba(224, 242, 254, 0.65); }
 
-    .glare {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-    .glass-panel:hover .glare { opacity: 1; }
-    .glass-panel > *:not(.glare) { position: relative; z-index: 1; }
-
-    .split {
+    .hero-grid {
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 38px;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 36px;
       align-items: center;
     }
-    .split.reverse { grid-template-columns: 0.9fr 1.1fr; }
 
-    .section-tag {
-      display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
       color: #bae6fd;
-      margin-bottom: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 18px;
     }
 
-    h2 {
-      margin: 0 0 10px;
-      font-size: 1.95rem;
-      font-weight: 700;
+    h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+      line-height: 1.08;
+      margin: 0 0 16px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff, #93c5fd, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .desc {
-      margin: 0 0 22px;
-      color: var(--muted);
-      font-size: 0.94rem;
-      line-height: 1.6;
+    .meta { margin: 0 0 16px; font-size: 1.05rem; line-height: 1.55; color: #e2e8f0; }
+    .meta strong { color: #7dd3fc; }
+    .sub { color: var(--muted); font-size: 0.96rem; line-height: 1.65; margin: 0 0 26px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Kotak Hero: video/ilustrasi bergerak di dalam + cutout model tanpa kotak background */
+    .hero-stage-box {
+      position: relative;
+      height: 410px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      background: radial-gradient(circle at 60% 25%, rgba(56, 189, 248, 0.25), rgba(4, 10, 22, 0.92));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
+
+    .hero-stage-box video,
+    .hero-stage-box canvas.motion-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .owner-cutout {
+      position: relative;
+      z-index: 2;
+      height: 92%;
+      max-width: 88%;
+      display: block;
+      margin: 32px auto 0;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.28));
+      animation: floatModel 4.5s ease-in-out infinite;
+    }
+
+    @keyframes floatModel {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .photo-badge {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      z-index: 3;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #e0f2fe;
+      background: rgba(4, 10, 22, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      backdrop-filter: blur(10px);
+    }
+
+    .split { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
+    .split.reverse { grid-template-columns: 0.9fr 1.1fr; }
+    .section-tag { display: inline-block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: #7dd3fc; margin-bottom: 10px; }
+    h2 { margin: 0 0 10px; font-size: 1.95rem; font-weight: 700; }
+    .desc { margin: 0 0 22px; color: var(--muted); font-size: 0.94rem; line-height: 1.6; }
 
     .mini-3d {
-      height: 300px;
+      height: 310px;
       border-radius: 22px;
-      border: 1px solid rgba(186, 230, 253, 0.3);
-      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.24), rgba(9, 24, 48, 0.58));
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      background: radial-gradient(circle at center, rgba(30, 64, 175, 0.25), rgba(3, 8, 18, 0.65));
       position: relative;
       overflow: hidden;
-      cursor: grab;
-    }
-    .mini-3d:active { cursor: grabbing; }
-    .mini-label {
-      position: absolute;
-      bottom: 12px;
-      right: 14px;
-      font-size: 0.72rem;
-      color: #e0f2fe;
-      background: rgba(9, 24, 48, 0.75);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(186, 230, 253, 0.32);
-      pointer-events: none;
     }
 
     .form-stack { display: flex; flex-direction: column; gap: 12px; }
@@ -313,16 +235,11 @@
       min-width: 130px;
       padding: 12px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(186, 230, 253, 0.28);
-      background: rgba(7, 20, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(3, 8, 18, 0.78);
       color: #fff;
       font-family: inherit;
       font-size: 0.92rem;
-      outline: none;
-    }
-    input:focus, select:focus {
-      border-color: #7dd3fc;
-      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.24);
     }
 
     button, .btn-primary, .btn-ghost {
@@ -334,76 +251,55 @@
       cursor: pointer;
       text-decoration: none;
       border: none;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.42);
-    }
-    .btn-primary:hover { transform: translateY(-2px); }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.1);
-      color: #f8fafc;
-      border: 1px solid rgba(186, 230, 253, 0.35);
-    }
-    .btn-danger {
-      background: rgba(220, 38, 38, 0.24);
-      color: #fecaca;
-      border: 1px solid rgba(248, 113, 113, 0.42);
-    }
+
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.06); color: #e2e8f0; border: 1px solid rgba(148, 197, 255, 0.25); }
+    .btn-danger { background: rgba(220, 38, 38, 0.18); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); }
     .full { width: 100%; }
 
     .list-box, .laporan-box {
       margin-top: 18px;
       padding: 16px;
       border-radius: 14px;
-      background: rgba(6, 17, 36, 0.58);
-      border: 1px solid rgba(186, 230, 253, 0.16);
+      background: rgba(2, 7, 16, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       font-size: 0.9rem;
       line-height: 1.75;
     }
-    .list-box strong { color: #7dd3fc; }
-    .list-box ul { margin: 4px 0 12px; padding-left: 18px; color: #e2e8f0; }
 
     .status-pill {
       margin: 16px 0 0;
       padding: 12px 16px;
       border-radius: 12px;
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(125, 211, 252, 0.38);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       font-size: 0.92rem;
-      color: #f0f9ff;
     }
-    .laporan-box strong { color: #7dd3fc; font-size: 1.1rem; }
 
     footer {
       text-align: center;
-      color: #dbeafe;
+      color: var(--muted);
       font-size: 0.85rem;
       padding: 28px 16px 44px;
-      border-top: 1px solid rgba(186, 230, 253, 0.18);
+      border-top: 1px solid rgba(148, 197, 255, 0.12);
     }
 
     @media (max-width: 900px) {
-      .hero-free, .split, .split.reverse { grid-template-columns: 1fr; }
+      .hero-grid, .split, .split.reverse { grid-template-columns: 1fr; }
       .glass-panel { padding: 26px 20px; }
-      .model-cutout { height: 360px; }
+      .hero-stage-box { height: 340px; }
       .mini-3d { height: 240px; }
-      .navbar { border-radius: 18px; gap: 8px; flex-wrap: wrap; }
     }
   </style>
 </head>
 <body>
   <div id="scroll-progress"></div>
   <div id="world-3d"></div>
-  <div class="ambient-wash"></div>
+  <div class="vignette"></div>
 
   <header class="navbar">
-    <div class="brand">
-      <span class="dot"></span>
-      <span>PT UIN SUNAN GUNUNG DJATI</span>
-    </div>
+    <div class="brand"><span class="dot"></span><span>PT UIN SUNAN GUNUNG DJATI</span></div>
     <nav class="nav-links">
       <a href="#hero">Beranda</a>
       <a href="#produksi">Produksi</a>
@@ -414,51 +310,45 @@
   </header>
 
   <main class="scrolly">
-    <!-- HERO: Model keluar bebas tanpa kotak -->
-    <section id="hero" class="scene" data-dir="-1">
-      <div class="hero-free motion-box">
-        <div>
-          <span class="eyebrow">● Bright 3D Scrollytelling Engine</span>
-          <h1>MANAJEMEN SISTEM PRODUKSI INDUSTRI</h1>
-          <p class="meta">
-            <strong>PT UIN Sunan Gunung Djati</strong><br />
-            Owner: <strong>Hawari Anshorulloh</strong>
-          </p>
-          <p class="sub">
-            Scroll ke bawah untuk menggerakkan ruang 3D, panel modul, dan model utama secara dinamis dari pencatatan produksi hingga laba/rugi.
-          </p>
-          <div class="actions">
-            <a href="#produksi" class="btn-primary">Jelajahi Sistem ↓</a>
-            <a href="#laporan-sec" class="btn-ghost">Cek Laporan</a>
+    <section id="hero" class="scene">
+      <div class="glass-panel">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">● Auto-Motion 3D Production Engine</span>
+            <h1>MANAJEMEN SISTEM PRODUKSI INDUSTRI</h1>
+            <p class="meta"><strong>PT UIN Sunan Gunung Djati</strong><br />Owner: <strong>Hawari Anshorulloh</strong></p>
+            <p class="sub">Background 3D bergerak otomatis tanpa perlu digeser, dilengkapi ilustrasi/video bergerak di dalam panel utama.</p>
+            <div class="actions">
+              <a href="#produksi" class="btn-primary">Jelajahi Sistem ↓</a>
+              <a href="#laporan-sec" class="btn-ghost">Cek Laporan</a>
+            </div>
           </div>
-        </div>
 
-        <div class="model-stage" id="modelStage">
-          <div class="model-halo"></div>
-          <img src="hero.png.jpeg" alt="Model Hawari Anshorulloh" class="model-cutout" />
-          <div class="model-caption">Hawari Anshorulloh • Owner</div>
+          <div class="hero-stage-box">
+            <video id="heroVideo" autoplay loop muted playsinline>
+              <source src="hero-anim.mp4" type="video/mp4" />
+            </video>
+            <canvas id="heroMotionCanvas" class="motion-layer"></canvas>
+            <img src="owner-cutout.png" alt="Hawari Anshorulloh" class="owner-cutout" />
+            <div class="photo-badge">Owner • Hawari Anshorulloh</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 1: DATA PRODUKSI -->
-    <section id="produksi" class="scene" data-dir="1">
-      <div class="glass-panel motion-box">
-        <div class="glare"></div>
+    <section id="produksi" class="scene">
+      <div class="glass-panel">
         <div class="split">
           <div>
             <span class="section-tag">Scene 01 • Operasional Harian</span>
             <h2>1. Data Produksi</h2>
-            <p class="desc">Catat setiap unit produk dari Senin hingga Jumat. Setiap 1 unit otomatis memotong 2 bahan baku dari inventori.</p>
+            <p class="desc">Catat setiap unit produk dari Senin hingga Jumat. Setiap 1 unit otomatis memotong 2 bahan baku.</p>
             <form id="formProduksi" class="form-stack">
               <input id="namaProduk" type="text" placeholder="Nama produk (cth: Kursi_Kayu)" required />
               <div class="row-2">
                 <select id="hariProduksi">
-                  <option value="1">Senin</option>
-                  <option value="2">Selasa</option>
-                  <option value="3">Rabu</option>
-                  <option value="4">Kamis</option>
-                  <option value="5">Jumat</option>
+                  <option value="1">Senin</option><option value="2">Selasa</option><option value="3">Rabu</option>
+                  <option value="4">Kamis</option><option value="5">Jumat</option>
                 </select>
                 <input id="jumlahProduksi" type="number" min="1" placeholder="Jumlah unit" required />
               </div>
@@ -466,25 +356,19 @@
             </form>
             <div id="listProduksi" class="list-box"></div>
           </div>
-          <div class="mini-3d" id="visual-produksi">
-            <span class="mini-label">Geser untuk putar 3D</span>
-          </div>
+          <div class="mini-3d" id="visual-produksi"></div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 2: STOK BAHAN BAKU -->
-    <section id="stok" class="scene" data-dir="-1">
-      <div class="glass-panel motion-box">
-        <div class="glare"></div>
+    <section id="stok" class="scene">
+      <div class="glass-panel">
         <div class="split reverse">
-          <div class="mini-3d" id="visual-stok">
-            <span class="mini-label">Geser untuk putar 3D</span>
-          </div>
+          <div class="mini-3d" id="visual-stok"></div>
           <div>
             <span class="section-tag">Scene 02 • Manajemen Inventori</span>
             <h2>2. Stok Bahan Baku</h2>
-            <p class="desc">Pantau ketersediaan bahan baku pabrik secara langsung agar lini produksi tidak berhenti mendadak.</p>
+            <p class="desc">Pantau ketersediaan bahan baku pabrik secara langsung.</p>
             <form id="formStok" class="row">
               <input id="tambahStok" type="number" min="1" placeholder="Jumlah bahan baku masuk" required />
               <button type="submit" class="btn-primary">Tambah Stok</button>
@@ -495,40 +379,32 @@
       </div>
     </section>
 
-    <!-- SCENE 3: QUALITY CONTROL -->
-    <section id="qc" class="scene" data-dir="1">
-      <div class="glass-panel motion-box">
-        <div class="glare"></div>
+    <section id="qc" class="scene">
+      <div class="glass-panel">
         <div class="split">
           <div>
             <span class="section-tag">Scene 03 • Inspeksi Kualitas</span>
             <h2>3. Quality Control (QC)</h2>
-            <p class="desc">Input produk reject untuk menghitung persentase cacat otomatis dan status kualitas produksi.</p>
+            <p class="desc">Input produk reject untuk menghitung persentase cacat otomatis.</p>
             <form id="formReject" class="row">
               <input id="inputReject" type="number" min="0" placeholder="Jumlah produk reject" required />
               <button type="submit" class="btn-primary">Catat Reject</button>
             </form>
             <p id="statusQC" class="status-pill"></p>
           </div>
-          <div class="mini-3d" id="visual-qc">
-            <span class="mini-label">Geser untuk putar 3D</span>
-          </div>
+          <div class="mini-3d" id="visual-qc"></div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 4: LAPORAN & KEUNTUNGAN -->
-    <section id="laporan-sec" class="scene" data-dir="-1">
-      <div class="glass-panel motion-box">
-        <div class="glare"></div>
+    <section id="laporan-sec" class="scene">
+      <div class="glass-panel">
         <div class="split reverse">
-          <div class="mini-3d" id="visual-laporan">
-            <span class="mini-label">Geser untuk putar 3D</span>
-          </div>
+          <div class="mini-3d" id="visual-laporan"></div>
           <div>
             <span class="section-tag">Scene 04 • Analisis Finansial</span>
             <h2>4. Laporan & Keuntungan</h2>
-            <p class="desc">Ringkasan otomatis produk layak jual, total biaya produksi, pendapatan, dan laba/rugi bersih.</p>
+            <p class="desc">Ringkasan otomatis produk layak jual, biaya, pendapatan, dan laba/rugi bersih.</p>
             <div id="laporan" class="laporan-box"></div>
             <div class="row" style="margin-top: 16px;">
               <button id="btnExport" type="button" class="btn-ghost">Export CSV</button>
@@ -540,21 +416,17 @@
     </section>
   </main>
 
-  <footer>
-    © 2026 <strong>PT UIN Sunan Gunung Djati</strong> • Manajemen Sistem Produksi Industri — Owner: <strong>Hawari Anshorulloh</strong>
-  </footer>
+  <footer>© 2026 <strong>PT UIN Sunan Gunung Djati</strong> • Owner: <strong>Hawari Anshorulloh</strong></footer>
 
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
-    // 1. GLOBAL 3D BACKGROUND (Tema lebih cerah & hidup)
-    let scrollRatio = 0, mx = 0, my = 0;
+    // 1. Background 3D bergerak otomatis tanpa perlu digerakin
     (() => {
       const wrap = document.getElementById('world-3d');
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x133563, 0.032);
-
+      scene.fog = new THREE.FogExp2(0x020611, 0.04);
       const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(0, 1.4, 10);
+      camera.position.set(0, 1.2, 10);
 
       const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -562,46 +434,46 @@
       wrap.appendChild(renderer.domElement);
 
       const rings = [];
-      for (let i = 0; i < 8; i++) {
-        const g = new THREE.TorusGeometry(4.4 + (i % 2) * 1.2, 0.045, 16, 80);
-        const m = new THREE.MeshBasicMaterial({
-          color: i % 2 === 0 ? 0x7dd3fc : 0x93c5fd,
-          transparent: true,
-          opacity: 0.34
-        });
-        const r = new THREE.Mesh(g, m);
-        r.position.z = -i * 6.5;
-        scene.add(r);
-        rings.push(r);
+      for (let i = 0; i < 6; i++) {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(4.2 + (i % 2) * 1.1, 0.035, 16, 72),
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0x6366f1, transparent: true, opacity: 0.25 })
+        );
+        ring.position.z = -i * 6;
+        scene.add(ring);
+        rings.push(ring);
       }
 
-      const pCount = 850;
+      const pCount = 800;
       const pPos = new Float32Array(pCount * 3);
       for (let i = 0; i < pCount; i++) {
-        pPos[i * 3] = (Math.random() - 0.5) * 34;
-        pPos[i * 3 + 1] = (Math.random() - 0.5) * 26;
-        pPos[i * 3 + 2] = -Math.random() * 60 + 12;
+        pPos[i * 3] = (Math.random() - 0.5) * 32;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 24;
+        pPos[i * 3 + 2] = -Math.random() * 50 + 10;
       }
       const pGeo = new THREE.BufferGeometry();
       pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-      const stars = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.065, transparent: true, opacity: 0.85 }));
+      const stars = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.06, transparent: true, opacity: 0.78 }));
       scene.add(stars);
 
-      const grid = new THREE.GridHelper(60, 48, 0x7dd3fc, 0x3b82f6);
-      grid.position.set(0, -5, -20);
-      grid.material.opacity = 0.26;
-      grid.material.transparent = true;
-      scene.add(grid);
+      const progressBar = document.getElementById('scroll-progress');
+      let scrollRatio = 0, t = 0;
+      window.addEventListener('scroll', () => {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progressBar.style.width = `${scrollRatio * 100}%`;
+      });
 
       function animate() {
         requestAnimationFrame(animate);
-        camera.position.z += (10 - scrollRatio * 28 - camera.position.z) * 0.06;
-        camera.position.x += (mx * 1.5 - camera.position.x) * 0.04;
-        camera.position.y += (1.3 - my * 0.9 - camera.position.y) * 0.04;
+        t += 0.008;
+        camera.position.x = Math.sin(t * 0.6) * 1.3;
+        camera.position.y = 1.2 + Math.cos(t * 0.45) * 0.65;
+        camera.position.z = 10 - scrollRatio * 22 + Math.sin(t * 0.35) * 0.8;
         camera.lookAt(0, 0, camera.position.z - 12);
 
-        rings.forEach((r, i) => { r.rotation.z += (i % 2 === 0 ? 0.003 : -0.0025); });
-        stars.rotation.z += 0.0005;
+        rings.forEach((r, idx) => { r.rotation.z += idx % 2 === 0 ? 0.003 : -0.0025; });
+        stars.rotation.y += 0.0008;
         renderer.render(scene, camera);
       }
       animate();
@@ -613,106 +485,74 @@
       });
     })();
 
-    // 2. SCROLL-DRIVEN 3D MOTION UNTUK SEMUA KOTAK + MODEL FOTO BEBAS
-    const progressBar = document.getElementById('scroll-progress');
-    const scenes = Array.from(document.querySelectorAll('.scene'));
-    const modelStage = document.getElementById('modelStage');
+    // 2. Ilustrasi bergerak otomatis di dalam kotak hero (fallback jika hero-anim.mp4 belum ada)
+    (() => {
+      const video = document.getElementById('heroVideo');
+      const canvas = document.getElementById('heroMotionCanvas');
+      const ctx = canvas.getContext('2d');
+      let hasVideo = false;
+      video.addEventListener('playing', () => { hasVideo = true; canvas.style.opacity = '0.25'; });
+      video.addEventListener('error', () => { video.style.display = 'none'; });
 
-    function updateScrollMotion() {
-      const vh = window.innerHeight;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-      scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      progressBar.style.width = `${scrollRatio * 100}%`;
-
-      scenes.forEach((scene) => {
-        const box = scene.querySelector('.motion-box');
-        if (!box) return;
-        const rect = scene.getBoundingClientRect();
-        const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh; // -1..1
-        const clamped = Math.max(-1.2, Math.min(1.2, centerOffset));
-        const dir = Number(scene.dataset.dir || 1);
-
-        const tx = clamped * 38 * dir;
-        const ty = clamped * 26;
-        const rotY = clamped * -8 * dir;
-        const rotX = clamped * 4.5;
-        const scale = 1 - Math.min(0.08, Math.abs(clamped) * 0.06);
-
-        box.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale}) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
-      });
-
-      if (modelStage) {
-        const yFloat = Math.sin(window.scrollY * 0.008) * 10 - window.scrollY * 0.06;
-        modelStage.style.transform = `translate3d(${mx * 16}px, ${Math.max(-55, yFloat)}px, 0) rotateY(${mx * 8}deg) rotateX(${-my * 5}deg)`;
+      function resize() {
+        const r = canvas.parentElement.getBoundingClientRect();
+        canvas.width = r.width;
+        canvas.height = r.height;
       }
-    }
+      resize();
+      window.addEventListener('resize', resize);
 
-    window.addEventListener('mousemove', (e) => {
-      mx = (e.clientX / window.innerWidth - 0.5) * 2;
-      my = (e.clientY / window.innerHeight - 0.5) * 2;
-      updateScrollMotion();
-    });
-    window.addEventListener('scroll', updateScrollMotion, { passive: true });
-    updateScrollMotion();
+      let wave = 0;
+      function draw() {
+        requestAnimationFrame(draw);
+        if (hasVideo) return;
+        wave += 0.02;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // 3. GLARE PADA PANEL KACA
-    document.querySelectorAll('.glass-panel').forEach((card) => {
-      const glare = card.querySelector('.glare');
-      card.addEventListener('mousemove', (e) => {
-        const r = card.getBoundingClientRect();
-        const x = ((e.clientX - r.left) / r.width) * 100;
-        const y = ((e.clientY - r.top) / r.height) * 100;
-        if (glare) glare.style.background = `radial-gradient(circle at ${x}% ${y}%, rgba(186, 230, 253, 0.24), transparent 58%)`;
-      });
-    });
+        // Gelombang & garis data bergerak di belakang model
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          for (let x = 0; x <= canvas.width; x += 12) {
+            const y = canvas.height * (0.35 + i * 0.14) + Math.sin(x * 0.018 + wave + i) * 18;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(56, 189, 248, ${0.14 + i * 0.04})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+      draw();
+    })();
 
-    // 4. MINI 3D DI TIAP MODUL
+    // 3. Auto-rotate 3D di setiap modul (tanpa perlu digerakin)
     function createMini3D(id, geometry, colorHex, wireframe = true) {
       const el = document.getElementById(id);
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(45, el.clientWidth / el.clientHeight, 0.1, 50);
       camera.position.z = 4.6;
-
       const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
       renderer.setSize(el.clientWidth, el.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       el.appendChild(renderer.domElement);
 
       const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: colorHex, wireframe, roughness: 0.2, metalness: 0.8 }));
       scene.add(mesh);
-
-      const l1 = new THREE.PointLight(0xe0f2fe, 34, 30); l1.position.set(4, 4, 5);
-      const l2 = new THREE.PointLight(0x38bdf8, 26, 30); l2.position.set(-4, -3, 3);
+      const l1 = new THREE.PointLight(0x7dd3fc, 30, 30); l1.position.set(4, 4, 5);
+      const l2 = new THREE.PointLight(0x6366f1, 24, 30); l2.position.set(-4, -3, 3);
       scene.add(l1, l2);
 
-      let drag = false, px = 0, py = 0;
-      el.addEventListener('mousedown', (e) => { drag = true; px = e.clientX; py = e.clientY; });
-      window.addEventListener('mouseup', () => { drag = false; });
-      window.addEventListener('mousemove', (e) => {
-        if (!drag) return;
-        mesh.rotation.y += (e.clientX - px) * 0.012;
-        mesh.rotation.x += (e.clientY - py) * 0.012;
-        px = e.clientX; py = e.clientY;
-      });
-
-      (function loop() {
+      function loop() {
         requestAnimationFrame(loop);
-        if (!drag) { mesh.rotation.y += 0.009; mesh.rotation.x += 0.005; }
+        mesh.rotation.y += 0.01;
+        mesh.rotation.x += 0.005;
         renderer.render(scene, camera);
-      })();
-
-      window.addEventListener('resize', () => {
-        if (!el.clientWidth || !el.clientHeight) return;
-        camera.aspect = el.clientWidth / el.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(el.clientWidth, el.clientHeight);
-      });
+      }
+      loop();
     }
 
-    createMini3D('visual-produksi', new THREE.TorusKnotGeometry(1.05, 0.28, 100, 16), 0x7dd3fc, true);
-    createMini3D('visual-stok', new THREE.BoxGeometry(1.65, 1.65, 1.65, 3, 3, 3), 0x93c5fd, true);
-    createMini3D('visual-qc', new THREE.IcosahedronGeometry(1.35, 1), 0x6ee7b7, true);
-    createMini3D('visual-laporan', new THREE.OctahedronGeometry(1.4, 0), 0xc4b5fd, false);
+    createMini3D('visual-produksi', new THREE.TorusKnotGeometry(1.05, 0.28, 100, 16), 0x38bdf8, true);
+    createMini3D('visual-stok', new THREE.BoxGeometry(1.65, 1.65, 1.65, 3, 3, 3), 0x60a5fa, true);
+    createMini3D('visual-qc', new THREE.IcosahedronGeometry(1.35, 1), 0x34d399, true);
+    createMini3D('visual-laporan', new THREE.OctahedronGeometry(1.4, 0), 0x818cf8, false);
   </script>
 
   <script src="app.js"></script>
