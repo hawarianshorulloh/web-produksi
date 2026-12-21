@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Produksi Industri</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Sistem Produksi Industri</h1>
+    <p class="sub">Data tersimpan otomatis di browser (localStorage)</p>
+
+    <section class="card">
+      <h2>1. Data Produksi</h2>
+      <form id="formProduksi" class="row">
+        <input id="namaProduk" type="text" placeholder="Nama produk (cth: Kursi_Kayu)" required />
+        <select id="hariProduksi">
+          <option value="1">Senin</option>
+          <option value="2">Selasa</option>
+          <option value="3">Rabu</option>
+          <option value="4">Kamis</option>
+          <option value="5">Jumat</option>
+        </select>
+        <input id="jumlahProduksi" type="number" min="1" placeholder="Jumlah unit" required />
+        <button type="submit">Catat</button>
+      </form>
+      <div id="listProduksi"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Stok Bahan Baku</h2>
+      <form id="formStok" class="row">
+        <input id="tambahStok" type="number" min="1" placeholder="Tambah bahan baku" required />
+        <button type="submit">Tambah Stok</button>
+      </form>
+      <p id="statusStok"></p>
+    </section>
+
+    <section class="card">
+      <h2>3. Quality Control (QC)</h2>
+      <form id="formReject" class="row">
+        <input id="inputReject" type="number" min="0" placeholder="Jumlah reject" required />
+        <button type="submit">Catat Reject</button>
+      </form>
+      <p id="statusQC"></p>
+    </section>
+
+    <section class="card">
+      <h2>4. Laporan & Keuntungan</h2>
+      <div id="laporan"></div>
+      <div class="row" style="margin-top: 12px;">
+        <button id="btnExport" type="button">Export CSV</button>
+        <button id="btnReset" type="button" class="danger">Reset Data</button>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

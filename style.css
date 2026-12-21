@@ -1,0 +1,9 @@
+body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 24px; color: #1f2937; }
+.container { max-width: 780px; margin: 0 auto; }
+.sub { color: #6b7280; margin-top: -8px; }
+.card { background: #fff; padding: 16px; border-radius: 10px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+input, select, button { padding: 8px 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
+button { background: #2563eb; color: #fff; border: none; cursor: pointer; }
+button.danger { background: #dc2626; }
+ul { margin: 6px 0 12px; padding-left: 20px; }
