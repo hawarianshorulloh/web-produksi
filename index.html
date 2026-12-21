@@ -10,10 +10,8 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     :root {
-      --glass: rgba(10, 20, 38, 0.58);
-      --border: rgba(125, 211, 252, 0.2);
+      --border: rgba(125, 211, 252, 0.22);
       --accent: #38bdf8;
-      --accent-2: #3b82f6;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -24,12 +22,24 @@
       margin: 0;
       font-family: 'Inter', sans-serif;
       color: var(--text);
-      background: radial-gradient(circle at 75% 15%, #102a49 0%, #060d1b 55%, #02050c 100%);
+      background: #020611;
       overflow-x: hidden;
     }
 
-    /* Background 3D Penuh untuk Seluruh Website */
-    #global-3d {
+    /* Progress bar scroll di paling atas */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #3b82f6, #818cf8);
+      box-shadow: 0 0 12px #38bdf8;
+      z-index: 100;
+    }
+
+    /* Fullscreen 3D Scrollytelling Canvas */
+    #world-3d {
       position: fixed;
       inset: 0;
       width: 100vw;
@@ -38,22 +48,32 @@
       pointer-events: none;
     }
 
+    /* Vignette halus biar teks tetap sangat tajam */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 35%, rgba(2, 6, 17, 0.78) 100%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
     /* Navbar Mengambang */
     .navbar {
-      position: sticky;
-      top: 14px;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1140px, calc(100% - 32px));
       z-index: 50;
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 14px 24px;
+      padding: 12px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-radius: 999px;
-      background: rgba(7, 15, 30, 0.65);
+      background: rgba(6, 13, 28, 0.6);
       border: 1px solid rgba(148, 197, 255, 0.18);
       backdrop-filter: blur(18px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
     .brand {
@@ -61,8 +81,8 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 0.95rem;
-      letter-spacing: 0.5px;
+      font-size: 0.88rem;
+      letter-spacing: 0.6px;
     }
 
     .brand .dot {
@@ -82,63 +102,60 @@
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 500;
       transition: color 0.2s ease;
     }
 
     .nav-links a:hover { color: #fff; }
 
-    .container {
+    /* Container tiap scene */
+    .scrolly {
       max-width: 1140px;
       margin: 0 auto;
-      padding: 28px 24px 80px;
-      display: flex;
-      flex-direction: column;
-      gap: 72px; /* Jarak lega antar section memanjang ke bawah */
+      padding: 0 24px 100px;
     }
 
-    /* Section Base dengan Efek 3D Tilt */
-    .stage {
+    .scene {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 110px 0 60px;
+    }
+
+    .glass-panel {
       position: relative;
+      width: 100%;
       border-radius: 28px;
       padding: 44px;
-      background: linear-gradient(135deg, rgba(12, 24, 46, 0.66), rgba(5, 11, 22, 0.78));
+      background: linear-gradient(135deg, rgba(10, 22, 44, 0.68), rgba(4, 10, 22, 0.78));
       border: 1px solid var(--border);
-      backdrop-filter: blur(20px);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       overflow: hidden;
       transform-style: preserve-3d;
       transition: transform 0.16s ease-out, border-color 0.25s ease;
     }
 
-    .stage:hover {
-      border-color: rgba(125, 211, 252, 0.42);
-    }
+    .glass-panel:hover { border-color: rgba(125, 211, 252, 0.45); }
 
-    .glare-layer {
+    .glare {
       position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.25s ease;
-      z-index: 0;
     }
 
-    .stage:hover .glare-layer { opacity: 1; }
+    .glass-panel:hover .glare { opacity: 1; }
+    .glass-panel > *:not(.glare) { position: relative; z-index: 1; }
 
-    .stage > *:not(.glare-layer) {
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Hero Section */
-    .hero {
+    /* Hero */
+    .hero-grid {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       gap: 40px;
       align-items: center;
-      min-height: 76vh;
     }
 
     .eyebrow {
@@ -147,19 +164,19 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: #bae6fd;
-      background: rgba(56, 189, 248, 0.12);
+      background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.35);
       margin-bottom: 18px;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
 
-    .hero h1 {
-      font-size: clamp(2rem, 4vw, 3.1rem);
-      line-height: 1.1;
-      margin: 0 0 14px;
+    h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+      line-height: 1.08;
+      margin: 0 0 16px;
       font-weight: 800;
       letter-spacing: -0.02em;
       background: linear-gradient(90deg, #ffffff, #93c5fd, #38bdf8);
@@ -167,42 +184,34 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .company-meta {
+    .meta {
       margin: 0 0 18px;
       font-size: 1.05rem;
+      line-height: 1.55;
       color: #e2e8f0;
-      line-height: 1.5;
     }
 
-    .company-meta strong { color: #7dd3fc; }
+    .meta strong { color: #7dd3fc; }
 
-    .hero-sub {
+    .sub {
       color: var(--muted);
       font-size: 0.96rem;
       line-height: 1.65;
       margin: 0 0 28px;
-      max-width: 540px;
+      max-width: 520px;
     }
 
-    .hero-actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
     .hero-photo {
       border-radius: 22px;
       overflow: hidden;
       border: 1px solid rgba(147, 197, 253, 0.35);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(59, 130, 246, 0.22);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(56, 189, 248, 0.22);
       position: relative;
     }
 
-    .hero-photo img {
-      width: 100%;
-      display: block;
-      object-fit: cover;
-    }
+    .hero-photo img { width: 100%; display: block; object-fit: cover; }
 
     .photo-badge {
       position: absolute;
@@ -210,73 +219,65 @@
       left: 14px;
       padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: #e0f2fe;
-      background: rgba(6, 13, 27, 0.78);
+      background: rgba(4, 10, 22, 0.78);
       border: 1px solid rgba(125, 211, 252, 0.35);
       backdrop-filter: blur(10px);
     }
 
-    /* Split Section (Memanjang ke bawah, unik tiap bagian) */
+    /* Layout modul selang-seling agar terlihat sinematik */
     .split {
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
       gap: 40px;
       align-items: center;
     }
-
-    .split.reverse {
-      grid-template-columns: 0.9fr 1.1fr;
-    }
+    .split.reverse { grid-template-columns: 0.9fr 1.1fr; }
 
     .section-tag {
       display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.74rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 1.2px;
       color: #7dd3fc;
       margin-bottom: 10px;
     }
 
-    .stage h2 {
+    h2 {
       margin: 0 0 10px;
-      font-size: 1.85rem;
+      font-size: 1.95rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
 
-    .stage-desc {
+    .desc {
       margin: 0 0 22px;
       color: var(--muted);
-      font-size: 0.93rem;
+      font-size: 0.94rem;
       line-height: 1.6;
     }
 
-    /* Kotak Visual 3D Unik di Samping Tiap Section */
     .mini-3d {
-      height: 300px;
+      height: 310px;
       border-radius: 22px;
       border: 1px solid rgba(125, 211, 252, 0.25);
-      background: radial-gradient(circle at center, rgba(30, 64, 175, 0.28), rgba(4, 9, 20, 0.65));
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      background: radial-gradient(circle at center, rgba(30, 64, 175, 0.25), rgba(3, 8, 18, 0.6));
       position: relative;
       overflow: hidden;
       cursor: grab;
     }
-
     .mini-3d:active { cursor: grabbing; }
 
-    .mini-3d-label {
+    .mini-label {
       position: absolute;
       bottom: 12px;
       right: 14px;
       font-size: 0.72rem;
       color: #bae6fd;
-      background: rgba(6, 13, 27, 0.7);
+      background: rgba(4, 10, 22, 0.72);
       padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid rgba(125, 211, 252, 0.25);
@@ -294,7 +295,7 @@
       padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(4, 10, 22, 0.72);
+      background: rgba(3, 8, 18, 0.78);
       color: #fff;
       font-family: inherit;
       font-size: 0.92rem;
@@ -322,20 +323,15 @@
     .btn-primary {
       background: linear-gradient(135deg, #38bdf8, #2563eb);
       color: #fff;
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.42);
     }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(56, 189, 248, 0.45);
-    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(56, 189, 248, 0.5); }
 
     .btn-ghost {
       background: rgba(255, 255, 255, 0.06);
       color: #e2e8f0;
       border: 1px solid rgba(148, 197, 255, 0.25);
     }
-
     .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
 
     .btn-danger {
@@ -350,12 +346,11 @@
       margin-top: 18px;
       padding: 16px;
       border-radius: 14px;
-      background: rgba(3, 8, 18, 0.6);
+      background: rgba(2, 7, 16, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.07);
       font-size: 0.9rem;
       line-height: 1.75;
     }
-
     .list-box strong { color: #7dd3fc; }
     .list-box ul { margin: 4px 0 12px; padding-left: 18px; color: #cbd5e1; }
 
@@ -369,41 +364,36 @@
       color: #e0f2fe;
     }
 
-    .laporan-box strong {
-      color: #38bdf8;
-      font-size: 1.1rem;
-    }
+    .laporan-box strong { color: #38bdf8; font-size: 1.1rem; }
 
-    /* Footer */
     footer {
       text-align: center;
       color: var(--muted);
       font-size: 0.85rem;
-      padding: 24px 16px 40px;
-      border-top: 1px solid rgba(148, 197, 255, 0.1);
+      padding: 28px 16px 44px;
+      border-top: 1px solid rgba(148, 197, 255, 0.12);
     }
 
-    /* Animasi Scroll Reveal */
+    /* Animasi Reveal */
     .reveal {
       opacity: 0;
-      transform: translateY(36px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
+      transform: translateY(42px) scale(0.98);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .reveal.show { opacity: 1; transform: translateY(0); }
+    .reveal.show { opacity: 1; transform: translateY(0) scale(1); }
 
     @media (max-width: 900px) {
-      .hero, .split, .split.reverse {
-        grid-template-columns: 1fr;
-      }
-      .stage { padding: 26px 20px; }
-      .navbar { border-radius: 18px; gap: 10px; flex-wrap: wrap; }
+      .hero-grid, .split, .split.reverse { grid-template-columns: 1fr; }
+      .glass-panel { padding: 26px 20px; }
       .mini-3d { height: 240px; }
+      .navbar { border-radius: 18px; gap: 8px; flex-wrap: wrap; }
     }
   </style>
 </head>
 <body>
-  <!-- Background 3D Penuh -->
-  <div id="global-3d"></div>
+  <div id="scroll-progress"></div>
+  <div id="world-3d"></div>
+  <div class="vignette"></div>
 
   <header class="navbar">
     <div class="brand">
@@ -419,117 +409,128 @@
     </nav>
   </header>
 
-  <main class="container">
-    <!-- HERO SECTION -->
-    <section id="hero" class="stage hero">
-      <div class="glare-layer"></div>
-      <div>
-        <span class="eyebrow">● Smart Interactive 3D Dashboard</span>
-        <h1>MANAJEMEN SISTEM PRODUKSI INDUSTRI</h1>
-        <p class="company-meta">
-          <strong>PT UIN Sunan Gunung Djati</strong><br />
-          Owner: <strong>Hawari Anshorulloh</strong>
-        </p>
-        <p class="hero-sub">
-          Platform kendali produksi modern berbasis visual 3D interaktif untuk mencatat output harian, mengelola stok bahan baku, inspeksi quality control, serta menganalisis laba/rugi secara real-time.
-        </p>
-        <div class="hero-actions">
-          <a href="#produksi" class="btn-primary">Mulai Operasional ↓</a>
-          <a href="#laporan-sec" class="btn-ghost">Cek Laba / Rugi</a>
-        </div>
-      </div>
-
-      <div class="hero-photo">
-        <img src="hero.png.jpeg" alt="Owner Hawari Anshorulloh" />
-        <div class="photo-badge">Owner • Hawari Anshorulloh</div>
-      </div>
-    </section>
-
-    <!-- SECTION 1: DATA PRODUKSI -->
-    <section id="produksi" class="stage reveal">
-      <div class="glare-layer"></div>
-      <div class="split">
-        <div>
-          <span class="section-tag">Modul 01 • Operasional Harian</span>
-          <h2>1. Data Produksi</h2>
-          <p class="stage-desc">Catat setiap unit produk dari Senin hingga Jumat. Setiap 1 unit otomatis memotong 2 bahan baku dari inventori.</p>
-          <form id="formProduksi" class="form-stack">
-            <input id="namaProduk" type="text" placeholder="Nama produk (cth: Kursi_Kayu)" required />
-            <div class="row-2">
-              <select id="hariProduksi">
-                <option value="1">Senin</option>
-                <option value="2">Selasa</option>
-                <option value="3">Rabu</option>
-                <option value="4">Kamis</option>
-                <option value="5">Jumat</option>
-              </select>
-              <input id="jumlahProduksi" type="number" min="1" placeholder="Jumlah unit" required />
+  <main class="scrolly">
+    <!-- SCENE 0: HERO -->
+    <section id="hero" class="scene">
+      <div class="glass-panel">
+        <div class="glare"></div>
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">● Real-Time 3D Scrollytelling Engine</span>
+            <h1>MANAJEMEN SISTEM PRODUKSI INDUSTRI</h1>
+            <p class="meta">
+              <strong>PT UIN Sunan Gunung Djati</strong><br />
+              Owner: <strong>Hawari Anshorulloh</strong>
+            </p>
+            <p class="sub">
+              Scroll ke bawah untuk menembus dunia 3D interaktif yang mengendalikan pencatatan produksi, inventori bahan baku, quality control, dan analisis laba/rugi secara real-time.
+            </p>
+            <div class="actions">
+              <a href="#produksi" class="btn-primary">Jelajahi Sistem ↓</a>
+              <a href="#laporan-sec" class="btn-ghost">Cek Laporan</a>
             </div>
-            <button type="submit" class="btn-primary full">Catat Produksi</button>
-          </form>
-          <div id="listProduksi" class="list-box"></div>
-        </div>
-        <div class="mini-3d" id="visual-produksi">
-          <span class="mini-3d-label">Geser untuk putar 3D</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 2: STOK BAHAN BAKU -->
-    <section id="stok" class="stage reveal">
-      <div class="glare-layer"></div>
-      <div class="split reverse">
-        <div class="mini-3d" id="visual-stok">
-          <span class="mini-3d-label">Geser untuk putar 3D</span>
-        </div>
-        <div>
-          <span class="section-tag">Modul 02 • Manajemen Inventori</span>
-          <h2>2. Stok Bahan Baku</h2>
-          <p class="stage-desc">Pantau ketersediaan bahan baku pabrik secara langsung agar lini produksi tidak berhenti mendadak.</p>
-          <form id="formStok" class="row">
-            <input id="tambahStok" type="number" min="1" placeholder="Jumlah bahan baku masuk" required />
-            <button type="submit" class="btn-primary">Tambah Stok</button>
-          </form>
-          <p id="statusStok" class="status-pill"></p>
+          </div>
+          <div class="hero-photo">
+            <img src="hero.png.jpeg" alt="Owner Hawari Anshorulloh" />
+            <div class="photo-badge">Owner • Hawari Anshorulloh</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 3: QUALITY CONTROL -->
-    <section id="qc" class="stage reveal">
-      <div class="glare-layer"></div>
-      <div class="split">
-        <div>
-          <span class="section-tag">Modul 03 • Inspeksi Kualitas</span>
-          <h2>3. Quality Control (QC)</h2>
-          <p class="stage-desc">Input produk reject untuk menghitung persentase cacat otomatis dan status kualitas produksi.</p>
-          <form id="formReject" class="row">
-            <input id="inputReject" type="number" min="0" placeholder="Jumlah produk reject" required />
-            <button type="submit" class="btn-primary">Catat Reject</button>
-          </form>
-          <p id="statusQC" class="status-pill"></p>
-        </div>
-        <div class="mini-3d" id="visual-qc">
-          <span class="mini-3d-label">Geser untuk putar 3D</span>
+    <!-- SCENE 1: DATA PRODUKSI -->
+    <section id="produksi" class="scene">
+      <div class="glass-panel reveal">
+        <div class="glare"></div>
+        <div class="split">
+          <div>
+            <span class="section-tag">Scene 01 • Operasional Harian</span>
+            <h2>1. Data Produksi</h2>
+            <p class="desc">Catat setiap unit produk dari Senin hingga Jumat. Setiap 1 unit otomatis memotong 2 bahan baku dari inventori.</p>
+            <form id="formProduksi" class="form-stack">
+              <input id="namaProduk" type="text" placeholder="Nama produk (cth: Kursi_Kayu)" required />
+              <div class="row-2">
+                <select id="hariProduksi">
+                  <option value="1">Senin</option>
+                  <option value="2">Selasa</option>
+                  <option value="3">Rabu</option>
+                  <option value="4">Kamis</option>
+                  <option value="5">Jumat</option>
+                </select>
+                <input id="jumlahProduksi" type="number" min="1" placeholder="Jumlah unit" required />
+              </div>
+              <button type="submit" class="btn-primary full">Catat Produksi</button>
+            </form>
+            <div id="listProduksi" class="list-box"></div>
+          </div>
+          <div class="mini-3d" id="visual-produksi">
+            <span class="mini-label">Geser untuk putar 3D</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 4: LAPORAN & KEUNTUNGAN -->
-    <section id="laporan-sec" class="stage reveal">
-      <div class="glare-layer"></div>
-      <div class="split reverse">
-        <div class="mini-3d" id="visual-laporan">
-          <span class="mini-3d-label">Geser untuk putar 3D</span>
+    <!-- SCENE 2: STOK BAHAN BAKU -->
+    <section id="stok" class="scene">
+      <div class="glass-panel reveal">
+        <div class="glare"></div>
+        <div class="split reverse">
+          <div class="mini-3d" id="visual-stok">
+            <span class="mini-label">Geser untuk putar 3D</span>
+          </div>
+          <div>
+            <span class="section-tag">Scene 02 • Manajemen Inventori</span>
+            <h2>2. Stok Bahan Baku</h2>
+            <p class="desc">Pantau ketersediaan bahan baku pabrik secara langsung agar lini produksi tidak berhenti mendadak.</p>
+            <form id="formStok" class="row">
+              <input id="tambahStok" type="number" min="1" placeholder="Jumlah bahan baku masuk" required />
+              <button type="submit" class="btn-primary">Tambah Stok</button>
+            </form>
+            <p id="statusStok" class="status-pill"></p>
+          </div>
         </div>
-        <div>
-          <span class="section-tag">Modul 04 • Analisis Finansial</span>
-          <h2>4. Laporan & Keuntungan</h2>
-          <p class="stage-desc">Ringkasan otomatis produk layak jual, total biaya produksi, pendapatan, dan laba/rugi bersih.</p>
-          <div id="laporan" class="laporan-box"></div>
-          <div class="row" style="margin-top: 16px;">
-            <button id="btnExport" type="button" class="btn-ghost">Export CSV</button>
-            <button id="btnReset" type="button" class="btn-danger">Reset Data</button>
+      </div>
+    </section>
+
+    <!-- SCENE 3: QUALITY CONTROL -->
+    <section id="qc" class="scene">
+      <div class="glass-panel reveal">
+        <div class="glare"></div>
+        <div class="split">
+          <div>
+            <span class="section-tag">Scene 03 • Inspeksi Kualitas</span>
+            <h2>3. Quality Control (QC)</h2>
+            <p class="desc">Input produk reject untuk menghitung persentase cacat otomatis dan status kualitas produksi.</p>
+            <form id="formReject" class="row">
+              <input id="inputReject" type="number" min="0" placeholder="Jumlah produk reject" required />
+              <button type="submit" class="btn-primary">Catat Reject</button>
+            </form>
+            <p id="statusQC" class="status-pill"></p>
+          </div>
+          <div class="mini-3d" id="visual-qc">
+            <span class="mini-label">Geser untuk putar 3D</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: LAPORAN & KEUNTUNGAN -->
+    <section id="laporan-sec" class="scene">
+      <div class="glass-panel reveal">
+        <div class="glare"></div>
+        <div class="split reverse">
+          <div class="mini-3d" id="visual-laporan">
+            <span class="mini-label">Geser untuk putar 3D</span>
+          </div>
+          <div>
+            <span class="section-tag">Scene 04 • Analisis Finansial</span>
+            <h2>4. Laporan & Keuntungan</h2>
+            <p class="desc">Ringkasan otomatis produk layak jual, total biaya produksi, pendapatan, dan laba/rugi bersih.</p>
+            <div id="laporan" class="laporan-box"></div>
+            <div class="row" style="margin-top: 16px;">
+              <button id="btnExport" type="button" class="btn-ghost">Export CSV</button>
+              <button id="btnReset" type="button" class="btn-danger">Reset Data</button>
+            </div>
           </div>
         </div>
       </div>
@@ -540,56 +541,110 @@
     © 2026 <strong>PT UIN Sunan Gunung Djati</strong> • Manajemen Sistem Produksi Industri — Owner: <strong>Hawari Anshorulloh</strong>
   </footer>
 
-  <!-- Library Three.js -->
+  <!-- Three.js Engine -->
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
-    // 1. GLOBAL 3D BACKGROUND (Menyeluruh di seluruh website)
+    // 1. REAL-TIME 3D SCROLLYTELLING WORLD (Kamera Terbang Mengikuti Scroll)
     (() => {
-      const wrap = document.getElementById('global-3d');
+      const wrap = document.getElementById('world-3d');
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(0, 1.2, 8);
+      scene.fog = new THREE.FogExp2(0x020611, 0.045);
+
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 1.5, 10);
 
       const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       wrap.appendChild(renderer.domElement);
 
-      // Partikel Bintang & Data
-      const pCount = 650;
+      // Pencahayaan sinematik
+      const ambient = new THREE.AmbientLight(0x38bdf8, 0.6);
+      const keyLight = new THREE.PointLight(0x7dd3fc, 45, 60);
+      keyLight.position.set(6, 6, 8);
+      const rimLight = new THREE.PointLight(0x6366f1, 40, 60);
+      rimLight.position.set(-8, -4, -12);
+      scene.add(ambient, keyLight, rimLight);
+
+      // Lorong cincin 3D di sepanjang sumbu Z (ditembus saat scroll)
+      const rings = [];
+      for (let i = 0; i < 8; i++) {
+        const g = new THREE.TorusGeometry(4.2 + (i % 2) * 1.1, 0.04, 16, 80);
+        const m = new THREE.MeshBasicMaterial({
+          color: i % 2 === 0 ? 0x38bdf8 : 0x6366f1,
+          transparent: true,
+          opacity: 0.28
+        });
+        const ring = new THREE.Mesh(g, m);
+        ring.position.z = -i * 6.5;
+        scene.add(ring);
+        rings.push(ring);
+      }
+
+      // Inti reaktor 3D di kejauhan
+      const coreGeo = new THREE.IcosahedronGeometry(2.1, 1);
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        wireframe: true,
+        roughness: 0.2,
+        metalness: 0.85
+      });
+      const core = new THREE.Mesh(coreGeo, coreMat);
+      core.position.set(0, 0, -24);
+      scene.add(core);
+
+      // Ribuan partikel bintang & data
+      const pCount = 950;
       const pPos = new Float32Array(pCount * 3);
-      for (let i = 0; i < pCount * 3; i++) {
-        pPos[i] = (Math.random() - 0.5) * 28;
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 34;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 26;
+        pPos[i * 3 + 2] = -Math.random() * 60 + 12;
       }
       const pGeo = new THREE.BufferGeometry();
       pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-      const pMat = new THREE.PointsMaterial({ color: 0x60a5fa, size: 0.055, transparent: true, opacity: 0.72 });
-      const points = new THREE.Points(pGeo, pMat);
-      scene.add(points);
+      const pMat = new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.06, transparent: true, opacity: 0.8 });
+      const stars = new THREE.Points(pGeo, pMat);
+      scene.add(stars);
 
-      // Grid 3D Lantai Futuristik
-      const grid = new THREE.GridHelper(32, 32, 0x38bdf8, 0x1e3a8a);
-      grid.position.y = -4.2;
-      grid.material.opacity = 0.22;
+      // Grid lantai perspektif
+      const grid = new THREE.GridHelper(60, 48, 0x38bdf8, 0x1e3a8a);
+      grid.position.set(0, -5, -20);
+      grid.material.opacity = 0.2;
       grid.material.transparent = true;
       scene.add(grid);
 
-      let mx = 0, my = 0, scrollY = 0;
+      let mx = 0, my = 0, scrollRatio = 0;
+      const progressBar = document.getElementById('scroll-progress');
+
       window.addEventListener('mousemove', (e) => {
         mx = (e.clientX / window.innerWidth - 0.5) * 2;
         my = (e.clientY / window.innerHeight - 0.5) * 2;
       });
-      window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+      window.addEventListener('scroll', () => {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progressBar.style.width = `${scrollRatio * 100}%`;
+      });
 
       function animate() {
         requestAnimationFrame(animate);
-        points.rotation.y += 0.0008;
-        points.rotation.x += 0.0003;
-        grid.rotation.y = scrollY * 0.0004;
-        camera.position.x += (mx * 1.1 - camera.position.x) * 0.04;
-        camera.position.y += (1.2 - my * 0.7 - camera.position.y) * 0.04;
-        camera.position.z = 8 + Math.sin(scrollY * 0.002) * 1.2;
-        camera.lookAt(0, 0, 0);
+
+        // Kamera melaju ke dalam lorong 3D seiring scroll
+        const targetZ = 10 - scrollRatio * 28;
+        camera.position.z += (targetZ - camera.position.z) * 0.06;
+        camera.position.x += (mx * 1.4 - camera.position.x) * 0.04;
+        camera.position.y += (1.2 - my * 0.8 - camera.position.y) * 0.04;
+        camera.lookAt(0, 0, camera.position.z - 12);
+
+        rings.forEach((r, idx) => {
+          r.rotation.z += (idx % 2 === 0 ? 0.0025 : -0.002);
+        });
+        core.rotation.y += 0.006;
+        core.rotation.x += 0.004;
+        stars.rotation.z += 0.0004;
+
         renderer.render(scene, camera);
       }
       animate();
@@ -601,9 +656,9 @@
       });
     })();
 
-    // 2. HELPER UNTUK VISUAL 3D UNIK DI TIAP SECTION (Bisa diputar pakai mouse)
-    function createMini3D(containerId, geometry, colorHex, wireframe = true) {
-      const el = document.getElementById(containerId);
+    // 2. MINI 3D INTERAKTIF DI TIAP MODUL (Bisa diputar pakai mouse)
+    function createMini3D(id, geometry, colorHex, wireframe = true) {
+      const el = document.getElementById(id);
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(45, el.clientWidth / el.clientHeight, 0.1, 50);
       camera.position.z = 4.6;
@@ -616,17 +671,17 @@
       const mat = new THREE.MeshStandardMaterial({
         color: colorHex,
         wireframe,
-        roughness: 0.25,
-        metalness: 0.75
+        roughness: 0.2,
+        metalness: 0.8
       });
       const mesh = new THREE.Mesh(geometry, mat);
       scene.add(mesh);
 
-      const light1 = new THREE.PointLight(0x7dd3fc, 28, 30);
-      light1.position.set(4, 4, 5);
-      const light2 = new THREE.PointLight(0x2563eb, 20, 30);
-      light2.position.set(-4, -3, 3);
-      scene.add(light1, light2);
+      const l1 = new THREE.PointLight(0x7dd3fc, 30, 30);
+      l1.position.set(4, 4, 5);
+      const l2 = new THREE.PointLight(0x6366f1, 24, 30);
+      l2.position.set(-4, -3, 3);
+      scene.add(l1, l2);
 
       let drag = false, px = 0, py = 0;
       el.addEventListener('mousedown', (e) => { drag = true; px = e.clientX; py = e.clientY; });
@@ -656,21 +711,20 @@
       });
     }
 
-    // 4 Bentuk 3D Berbeda untuk Masing-Masing Modul
     createMini3D('visual-produksi', new THREE.TorusKnotGeometry(1.05, 0.28, 100, 16), 0x38bdf8, true);
     createMini3D('visual-stok', new THREE.BoxGeometry(1.65, 1.65, 1.65, 3, 3, 3), 0x60a5fa, true);
     createMini3D('visual-qc', new THREE.IcosahedronGeometry(1.35, 1), 0x34d399, true);
     createMini3D('visual-laporan', new THREE.OctahedronGeometry(1.4, 0), 0x818cf8, false);
 
-    // 3. EFEK 3D TILT & GLARE DI SETIAP KARTU/SECTION
-    document.querySelectorAll('.stage').forEach((card) => {
-      const glare = card.querySelector('.glare-layer');
+    // 3. 3D TILT & GLARE DI TIAP KARTU
+    document.querySelectorAll('.glass-panel').forEach((card) => {
+      const glare = card.querySelector('.glare');
       card.addEventListener('mousemove', (e) => {
         const r = card.getBoundingClientRect();
         const x = e.clientX - r.left;
         const y = e.clientY - r.top;
-        const rx = ((y - r.height / 2) / (r.height / 2)) * -2.2;
-        const ry = ((x - r.width / 2) / (r.width / 2)) * 2.2;
+        const rx = ((y - r.height / 2) / (r.height / 2)) * -2;
+        const ry = ((x - r.width / 2) / (r.width / 2)) * 2;
         card.style.transform = `perspective(1400px) rotateX(${rx}deg) rotateY(${ry}deg)`;
         if (glare) {
           glare.style.background = `radial-gradient(circle at ${(x / r.width) * 100}% ${(y / r.height) * 100}%, rgba(56, 189, 248, 0.14), transparent 55%)`;
