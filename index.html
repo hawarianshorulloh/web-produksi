@@ -10,10 +10,10 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     :root {
-      --border: rgba(125, 211, 252, 0.22);
+      --border: rgba(186, 230, 253, 0.34);
       --accent: #38bdf8;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #cbd5e1;
     }
 
     * { box-sizing: border-box; }
@@ -22,23 +22,21 @@
       margin: 0;
       font-family: 'Inter', sans-serif;
       color: var(--text);
-      background: #020611;
+      background: radial-gradient(circle at 82% 16%, #2563eb 0%, #0f294a 45%, #09162b 100%);
       overflow-x: hidden;
     }
 
-    /* Progress bar scroll di paling atas */
     #scroll-progress {
       position: fixed;
       top: 0;
       left: 0;
-      height: 3px;
+      height: 3.5px;
       width: 0%;
-      background: linear-gradient(90deg, #38bdf8, #3b82f6, #818cf8);
-      box-shadow: 0 0 12px #38bdf8;
+      background: linear-gradient(90deg, #7dd3fc, #38bdf8, #93c5fd);
+      box-shadow: 0 0 14px #7dd3fc;
       z-index: 100;
     }
 
-    /* Fullscreen 3D Scrollytelling Canvas */
     #world-3d {
       position: fixed;
       inset: 0;
@@ -48,16 +46,17 @@
       pointer-events: none;
     }
 
-    /* Vignette halus biar teks tetap sangat tajam */
-    .vignette {
+    .ambient-wash {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, transparent 35%, rgba(2, 6, 17, 0.78) 100%);
+      background:
+        radial-gradient(circle at 18% 25%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(99, 102, 241, 0.2), transparent 50%);
       pointer-events: none;
       z-index: -1;
     }
 
-    /* Navbar Mengambang */
+    /* Navbar */
     .navbar {
       position: fixed;
       top: 16px;
@@ -70,10 +69,10 @@
       justify-content: space-between;
       align-items: center;
       border-radius: 999px;
-      background: rgba(6, 13, 28, 0.6);
-      border: 1px solid rgba(148, 197, 255, 0.18);
+      background: rgba(15, 39, 74, 0.62);
+      border: 1px solid rgba(186, 230, 253, 0.28);
       backdrop-filter: blur(18px);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 14px 36px rgba(2, 12, 27, 0.35);
     }
 
     .brand {
@@ -82,34 +81,24 @@
       gap: 10px;
       font-weight: 700;
       font-size: 0.88rem;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
     }
-
     .brand .dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #7dd3fc, #2563eb);
-      box-shadow: 0 0 14px #38bdf8;
+      background: #7dd3fc;
+      box-shadow: 0 0 14px #7dd3fc;
     }
-
-    .nav-links {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
     .nav-links a {
-      color: var(--muted);
+      color: #dbeafe;
       text-decoration: none;
       font-size: 0.84rem;
       font-weight: 500;
-      transition: color 0.2s ease;
     }
-
     .nav-links a:hover { color: #fff; }
 
-    /* Container tiap scene */
     .scrolly {
       max-width: 1140px;
       margin: 0 auto;
@@ -117,27 +106,139 @@
     }
 
     .scene {
-      min-height: 100vh;
+      min-height: 98vh;
       display: flex;
       align-items: center;
-      padding: 110px 0 60px;
+      padding: 110px 0 50px;
+      perspective: 1600px;
     }
 
+    /* Hero tanpa kotak pembungkus foto */
+    .hero-free {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 32px;
+      align-items: center;
+      will-change: transform;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.3vw, 3.35rem);
+      line-height: 1.07;
+      margin: 0 0 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff, #bae6fd, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 30px rgba(14, 165, 233, 0.25);
+    }
+
+    .meta {
+      margin: 0 0 18px;
+      font-size: 1.06rem;
+      line-height: 1.55;
+      color: #f1f5f9;
+    }
+    .meta strong { color: #7dd3fc; }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.97rem;
+      line-height: 1.65;
+      margin: 0 0 28px;
+      max-width: 540px;
+    }
+
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Model foto keluar bebas (tanpa border/box) */
+    .model-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      min-height: 440px;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .model-halo {
+      position: absolute;
+      width: 390px;
+      height: 390px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.42), rgba(37, 99, 235, 0.14) 55%, transparent 72%);
+      filter: blur(16px);
+      z-index: 0;
+    }
+
+    .model-cutout {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 470px;
+      height: 460px;
+      object-fit: cover;
+      object-position: center 14%;
+      -webkit-mask-image:
+        linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.85) 14%, #000 32%),
+        radial-gradient(ellipse 72% 85% at 52% 48%, #000 66%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.85) 14%, #000 32%),
+        radial-gradient(ellipse 72% 85% at 52% 48%, #000 66%, transparent 100%);
+      mask-composite: intersect;
+      filter: drop-shadow(0 28px 45px rgba(2, 12, 27, 0.55)) contrast(1.04) brightness(1.05);
+      pointer-events: none;
+    }
+
+    .model-caption {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      white-space: nowrap;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f0f9ff;
+      background: rgba(15, 41, 74, 0.65);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Panel modul yang ikut bergerak 3D saat scroll & hover */
     .glass-panel {
       position: relative;
       width: 100%;
       border-radius: 28px;
       padding: 44px;
-      background: linear-gradient(135deg, rgba(10, 22, 44, 0.68), rgba(4, 10, 22, 0.78));
+      background: linear-gradient(135deg, rgba(23, 59, 107, 0.62), rgba(11, 29, 58, 0.74));
       border: 1px solid var(--border);
       backdrop-filter: blur(22px);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      box-shadow: 0 30px 75px rgba(2, 12, 27, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
       overflow: hidden;
       transform-style: preserve-3d;
-      transition: transform 0.16s ease-out, border-color 0.25s ease;
+      will-change: transform;
+      transition: border-color 0.25s ease;
     }
-
-    .glass-panel:hover { border-color: rgba(125, 211, 252, 0.45); }
+    .glass-panel:hover { border-color: rgba(224, 242, 254, 0.65); }
 
     .glare {
       position: absolute;
@@ -146,92 +247,13 @@
       opacity: 0;
       transition: opacity 0.25s ease;
     }
-
     .glass-panel:hover .glare { opacity: 1; }
     .glass-panel > *:not(.glare) { position: relative; z-index: 1; }
 
-    /* Hero */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 40px;
-      align-items: center;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #bae6fd;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      margin-bottom: 18px;
-      letter-spacing: 0.5px;
-    }
-
-    h1 {
-      font-size: clamp(2.1rem, 4.2vw, 3.3rem);
-      line-height: 1.08;
-      margin: 0 0 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #ffffff, #93c5fd, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .meta {
-      margin: 0 0 18px;
-      font-size: 1.05rem;
-      line-height: 1.55;
-      color: #e2e8f0;
-    }
-
-    .meta strong { color: #7dd3fc; }
-
-    .sub {
-      color: var(--muted);
-      font-size: 0.96rem;
-      line-height: 1.65;
-      margin: 0 0 28px;
-      max-width: 520px;
-    }
-
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-
-    .hero-photo {
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1px solid rgba(147, 197, 253, 0.35);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(56, 189, 248, 0.22);
-      position: relative;
-    }
-
-    .hero-photo img { width: 100%; display: block; object-fit: cover; }
-
-    .photo-badge {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #e0f2fe;
-      background: rgba(4, 10, 22, 0.78);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      backdrop-filter: blur(10px);
-    }
-
-    /* Layout modul selang-seling agar terlihat sinematik */
     .split {
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
-      gap: 40px;
+      gap: 38px;
       align-items: center;
     }
     .split.reverse { grid-template-columns: 0.9fr 1.1fr; }
@@ -242,7 +264,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 1.2px;
-      color: #7dd3fc;
+      color: #bae6fd;
       margin-bottom: 10px;
     }
 
@@ -250,7 +272,6 @@
       margin: 0 0 10px;
       font-size: 1.95rem;
       font-weight: 700;
-      letter-spacing: -0.015em;
     }
 
     .desc {
@@ -261,30 +282,28 @@
     }
 
     .mini-3d {
-      height: 310px;
+      height: 300px;
       border-radius: 22px;
-      border: 1px solid rgba(125, 211, 252, 0.25);
-      background: radial-gradient(circle at center, rgba(30, 64, 175, 0.25), rgba(3, 8, 18, 0.6));
+      border: 1px solid rgba(186, 230, 253, 0.3);
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.24), rgba(9, 24, 48, 0.58));
       position: relative;
       overflow: hidden;
       cursor: grab;
     }
     .mini-3d:active { cursor: grabbing; }
-
     .mini-label {
       position: absolute;
       bottom: 12px;
       right: 14px;
       font-size: 0.72rem;
-      color: #bae6fd;
-      background: rgba(4, 10, 22, 0.72);
+      color: #e0f2fe;
+      background: rgba(9, 24, 48, 0.75);
       padding: 4px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(125, 211, 252, 0.25);
+      border: 1px solid rgba(186, 230, 253, 0.32);
       pointer-events: none;
     }
 
-    /* Form & UI */
     .form-stack { display: flex; flex-direction: column; gap: 12px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .row { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -294,18 +313,16 @@
       min-width: 130px;
       padding: 12px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(3, 8, 18, 0.78);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      background: rgba(7, 20, 42, 0.72);
       color: #fff;
       font-family: inherit;
       font-size: 0.92rem;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
     input:focus, select:focus {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+      border-color: #7dd3fc;
+      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.24);
     }
 
     button, .btn-primary, .btn-ghost {
@@ -319,72 +336,59 @@
       border: none;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
     .btn-primary {
       background: linear-gradient(135deg, #38bdf8, #2563eb);
       color: #fff;
       box-shadow: 0 10px 24px rgba(37, 99, 235, 0.42);
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(56, 189, 248, 0.5); }
-
+    .btn-primary:hover { transform: translateY(-2px); }
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 197, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(186, 230, 253, 0.35);
     }
-    .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
-
     .btn-danger {
-      background: rgba(220, 38, 38, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(220, 38, 38, 0.24);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.42);
     }
-
     .full { width: 100%; }
 
     .list-box, .laporan-box {
       margin-top: 18px;
       padding: 16px;
       border-radius: 14px;
-      background: rgba(2, 7, 16, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(6, 17, 36, 0.58);
+      border: 1px solid rgba(186, 230, 253, 0.16);
       font-size: 0.9rem;
       line-height: 1.75;
     }
     .list-box strong { color: #7dd3fc; }
-    .list-box ul { margin: 4px 0 12px; padding-left: 18px; color: #cbd5e1; }
+    .list-box ul { margin: 4px 0 12px; padding-left: 18px; color: #e2e8f0; }
 
     .status-pill {
       margin: 16px 0 0;
       padding: 12px 16px;
       border-radius: 12px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.38);
       font-size: 0.92rem;
-      color: #e0f2fe;
+      color: #f0f9ff;
     }
-
-    .laporan-box strong { color: #38bdf8; font-size: 1.1rem; }
+    .laporan-box strong { color: #7dd3fc; font-size: 1.1rem; }
 
     footer {
       text-align: center;
-      color: var(--muted);
+      color: #dbeafe;
       font-size: 0.85rem;
       padding: 28px 16px 44px;
-      border-top: 1px solid rgba(148, 197, 255, 0.12);
+      border-top: 1px solid rgba(186, 230, 253, 0.18);
     }
-
-    /* Animasi Reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(42px) scale(0.98);
-      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .reveal.show { opacity: 1; transform: translateY(0) scale(1); }
 
     @media (max-width: 900px) {
-      .hero-grid, .split, .split.reverse { grid-template-columns: 1fr; }
+      .hero-free, .split, .split.reverse { grid-template-columns: 1fr; }
       .glass-panel { padding: 26px 20px; }
+      .model-cutout { height: 360px; }
       .mini-3d { height: 240px; }
       .navbar { border-radius: 18px; gap: 8px; flex-wrap: wrap; }
     }
@@ -393,7 +397,7 @@
 <body>
   <div id="scroll-progress"></div>
   <div id="world-3d"></div>
-  <div class="vignette"></div>
+  <div class="ambient-wash"></div>
 
   <header class="navbar">
     <div class="brand">
@@ -410,37 +414,36 @@
   </header>
 
   <main class="scrolly">
-    <!-- SCENE 0: HERO -->
-    <section id="hero" class="scene">
-      <div class="glass-panel">
-        <div class="glare"></div>
-        <div class="hero-grid">
-          <div>
-            <span class="eyebrow">● Real-Time 3D Scrollytelling Engine</span>
-            <h1>MANAJEMEN SISTEM PRODUKSI INDUSTRI</h1>
-            <p class="meta">
-              <strong>PT UIN Sunan Gunung Djati</strong><br />
-              Owner: <strong>Hawari Anshorulloh</strong>
-            </p>
-            <p class="sub">
-              Scroll ke bawah untuk menembus dunia 3D interaktif yang mengendalikan pencatatan produksi, inventori bahan baku, quality control, dan analisis laba/rugi secara real-time.
-            </p>
-            <div class="actions">
-              <a href="#produksi" class="btn-primary">Jelajahi Sistem ↓</a>
-              <a href="#laporan-sec" class="btn-ghost">Cek Laporan</a>
-            </div>
+    <!-- HERO: Model keluar bebas tanpa kotak -->
+    <section id="hero" class="scene" data-dir="-1">
+      <div class="hero-free motion-box">
+        <div>
+          <span class="eyebrow">● Bright 3D Scrollytelling Engine</span>
+          <h1>MANAJEMEN SISTEM PRODUKSI INDUSTRI</h1>
+          <p class="meta">
+            <strong>PT UIN Sunan Gunung Djati</strong><br />
+            Owner: <strong>Hawari Anshorulloh</strong>
+          </p>
+          <p class="sub">
+            Scroll ke bawah untuk menggerakkan ruang 3D, panel modul, dan model utama secara dinamis dari pencatatan produksi hingga laba/rugi.
+          </p>
+          <div class="actions">
+            <a href="#produksi" class="btn-primary">Jelajahi Sistem ↓</a>
+            <a href="#laporan-sec" class="btn-ghost">Cek Laporan</a>
           </div>
-          <div class="hero-photo">
-            <img src="hero.png.jpeg" alt="Owner Hawari Anshorulloh" />
-            <div class="photo-badge">Owner • Hawari Anshorulloh</div>
-          </div>
+        </div>
+
+        <div class="model-stage" id="modelStage">
+          <div class="model-halo"></div>
+          <img src="hero.png.jpeg" alt="Model Hawari Anshorulloh" class="model-cutout" />
+          <div class="model-caption">Hawari Anshorulloh • Owner</div>
         </div>
       </div>
     </section>
 
     <!-- SCENE 1: DATA PRODUKSI -->
-    <section id="produksi" class="scene">
-      <div class="glass-panel reveal">
+    <section id="produksi" class="scene" data-dir="1">
+      <div class="glass-panel motion-box">
         <div class="glare"></div>
         <div class="split">
           <div>
@@ -471,8 +474,8 @@
     </section>
 
     <!-- SCENE 2: STOK BAHAN BAKU -->
-    <section id="stok" class="scene">
-      <div class="glass-panel reveal">
+    <section id="stok" class="scene" data-dir="-1">
+      <div class="glass-panel motion-box">
         <div class="glare"></div>
         <div class="split reverse">
           <div class="mini-3d" id="visual-stok">
@@ -493,8 +496,8 @@
     </section>
 
     <!-- SCENE 3: QUALITY CONTROL -->
-    <section id="qc" class="scene">
-      <div class="glass-panel reveal">
+    <section id="qc" class="scene" data-dir="1">
+      <div class="glass-panel motion-box">
         <div class="glare"></div>
         <div class="split">
           <div>
@@ -515,8 +518,8 @@
     </section>
 
     <!-- SCENE 4: LAPORAN & KEUNTUNGAN -->
-    <section id="laporan-sec" class="scene">
-      <div class="glass-panel reveal">
+    <section id="laporan-sec" class="scene" data-dir="-1">
+      <div class="glass-panel motion-box">
         <div class="glare"></div>
         <div class="split reverse">
           <div class="mini-3d" id="visual-laporan">
@@ -541,60 +544,38 @@
     © 2026 <strong>PT UIN Sunan Gunung Djati</strong> • Manajemen Sistem Produksi Industri — Owner: <strong>Hawari Anshorulloh</strong>
   </footer>
 
-  <!-- Three.js Engine -->
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
-    // 1. REAL-TIME 3D SCROLLYTELLING WORLD (Kamera Terbang Mengikuti Scroll)
+    // 1. GLOBAL 3D BACKGROUND (Tema lebih cerah & hidup)
+    let scrollRatio = 0, mx = 0, my = 0;
     (() => {
       const wrap = document.getElementById('world-3d');
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x020611, 0.045);
+      scene.fog = new THREE.FogExp2(0x133563, 0.032);
 
       const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(0, 1.5, 10);
+      camera.position.set(0, 1.4, 10);
 
       const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       wrap.appendChild(renderer.domElement);
 
-      // Pencahayaan sinematik
-      const ambient = new THREE.AmbientLight(0x38bdf8, 0.6);
-      const keyLight = new THREE.PointLight(0x7dd3fc, 45, 60);
-      keyLight.position.set(6, 6, 8);
-      const rimLight = new THREE.PointLight(0x6366f1, 40, 60);
-      rimLight.position.set(-8, -4, -12);
-      scene.add(ambient, keyLight, rimLight);
-
-      // Lorong cincin 3D di sepanjang sumbu Z (ditembus saat scroll)
       const rings = [];
       for (let i = 0; i < 8; i++) {
-        const g = new THREE.TorusGeometry(4.2 + (i % 2) * 1.1, 0.04, 16, 80);
+        const g = new THREE.TorusGeometry(4.4 + (i % 2) * 1.2, 0.045, 16, 80);
         const m = new THREE.MeshBasicMaterial({
-          color: i % 2 === 0 ? 0x38bdf8 : 0x6366f1,
+          color: i % 2 === 0 ? 0x7dd3fc : 0x93c5fd,
           transparent: true,
-          opacity: 0.28
+          opacity: 0.34
         });
-        const ring = new THREE.Mesh(g, m);
-        ring.position.z = -i * 6.5;
-        scene.add(ring);
-        rings.push(ring);
+        const r = new THREE.Mesh(g, m);
+        r.position.z = -i * 6.5;
+        scene.add(r);
+        rings.push(r);
       }
 
-      // Inti reaktor 3D di kejauhan
-      const coreGeo = new THREE.IcosahedronGeometry(2.1, 1);
-      const coreMat = new THREE.MeshStandardMaterial({
-        color: 0x0ea5e9,
-        wireframe: true,
-        roughness: 0.2,
-        metalness: 0.85
-      });
-      const core = new THREE.Mesh(coreGeo, coreMat);
-      core.position.set(0, 0, -24);
-      scene.add(core);
-
-      // Ribuan partikel bintang & data
-      const pCount = 950;
+      const pCount = 850;
       const pPos = new Float32Array(pCount * 3);
       for (let i = 0; i < pCount; i++) {
         pPos[i * 3] = (Math.random() - 0.5) * 34;
@@ -603,48 +584,24 @@
       }
       const pGeo = new THREE.BufferGeometry();
       pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-      const pMat = new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.06, transparent: true, opacity: 0.8 });
-      const stars = new THREE.Points(pGeo, pMat);
+      const stars = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.065, transparent: true, opacity: 0.85 }));
       scene.add(stars);
 
-      // Grid lantai perspektif
-      const grid = new THREE.GridHelper(60, 48, 0x38bdf8, 0x1e3a8a);
+      const grid = new THREE.GridHelper(60, 48, 0x7dd3fc, 0x3b82f6);
       grid.position.set(0, -5, -20);
-      grid.material.opacity = 0.2;
+      grid.material.opacity = 0.26;
       grid.material.transparent = true;
       scene.add(grid);
 
-      let mx = 0, my = 0, scrollRatio = 0;
-      const progressBar = document.getElementById('scroll-progress');
-
-      window.addEventListener('mousemove', (e) => {
-        mx = (e.clientX / window.innerWidth - 0.5) * 2;
-        my = (e.clientY / window.innerHeight - 0.5) * 2;
-      });
-
-      window.addEventListener('scroll', () => {
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        progressBar.style.width = `${scrollRatio * 100}%`;
-      });
-
       function animate() {
         requestAnimationFrame(animate);
-
-        // Kamera melaju ke dalam lorong 3D seiring scroll
-        const targetZ = 10 - scrollRatio * 28;
-        camera.position.z += (targetZ - camera.position.z) * 0.06;
-        camera.position.x += (mx * 1.4 - camera.position.x) * 0.04;
-        camera.position.y += (1.2 - my * 0.8 - camera.position.y) * 0.04;
+        camera.position.z += (10 - scrollRatio * 28 - camera.position.z) * 0.06;
+        camera.position.x += (mx * 1.5 - camera.position.x) * 0.04;
+        camera.position.y += (1.3 - my * 0.9 - camera.position.y) * 0.04;
         camera.lookAt(0, 0, camera.position.z - 12);
 
-        rings.forEach((r, idx) => {
-          r.rotation.z += (idx % 2 === 0 ? 0.0025 : -0.002);
-        });
-        core.rotation.y += 0.006;
-        core.rotation.x += 0.004;
-        stars.rotation.z += 0.0004;
-
+        rings.forEach((r, i) => { r.rotation.z += (i % 2 === 0 ? 0.003 : -0.0025); });
+        stars.rotation.z += 0.0005;
         renderer.render(scene, camera);
       }
       animate();
@@ -656,7 +613,60 @@
       });
     })();
 
-    // 2. MINI 3D INTERAKTIF DI TIAP MODUL (Bisa diputar pakai mouse)
+    // 2. SCROLL-DRIVEN 3D MOTION UNTUK SEMUA KOTAK + MODEL FOTO BEBAS
+    const progressBar = document.getElementById('scroll-progress');
+    const scenes = Array.from(document.querySelectorAll('.scene'));
+    const modelStage = document.getElementById('modelStage');
+
+    function updateScrollMotion() {
+      const vh = window.innerHeight;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      progressBar.style.width = `${scrollRatio * 100}%`;
+
+      scenes.forEach((scene) => {
+        const box = scene.querySelector('.motion-box');
+        if (!box) return;
+        const rect = scene.getBoundingClientRect();
+        const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh; // -1..1
+        const clamped = Math.max(-1.2, Math.min(1.2, centerOffset));
+        const dir = Number(scene.dataset.dir || 1);
+
+        const tx = clamped * 38 * dir;
+        const ty = clamped * 26;
+        const rotY = clamped * -8 * dir;
+        const rotX = clamped * 4.5;
+        const scale = 1 - Math.min(0.08, Math.abs(clamped) * 0.06);
+
+        box.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale}) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      });
+
+      if (modelStage) {
+        const yFloat = Math.sin(window.scrollY * 0.008) * 10 - window.scrollY * 0.06;
+        modelStage.style.transform = `translate3d(${mx * 16}px, ${Math.max(-55, yFloat)}px, 0) rotateY(${mx * 8}deg) rotateX(${-my * 5}deg)`;
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      mx = (e.clientX / window.innerWidth - 0.5) * 2;
+      my = (e.clientY / window.innerHeight - 0.5) * 2;
+      updateScrollMotion();
+    });
+    window.addEventListener('scroll', updateScrollMotion, { passive: true });
+    updateScrollMotion();
+
+    // 3. GLARE PADA PANEL KACA
+    document.querySelectorAll('.glass-panel').forEach((card) => {
+      const glare = card.querySelector('.glare');
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * 100;
+        const y = ((e.clientY - r.top) / r.height) * 100;
+        if (glare) glare.style.background = `radial-gradient(circle at ${x}% ${y}%, rgba(186, 230, 253, 0.24), transparent 58%)`;
+      });
+    });
+
+    // 4. MINI 3D DI TIAP MODUL
     function createMini3D(id, geometry, colorHex, wireframe = true) {
       const el = document.getElementById(id);
       const scene = new THREE.Scene();
@@ -668,19 +678,11 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       el.appendChild(renderer.domElement);
 
-      const mat = new THREE.MeshStandardMaterial({
-        color: colorHex,
-        wireframe,
-        roughness: 0.2,
-        metalness: 0.8
-      });
-      const mesh = new THREE.Mesh(geometry, mat);
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: colorHex, wireframe, roughness: 0.2, metalness: 0.8 }));
       scene.add(mesh);
 
-      const l1 = new THREE.PointLight(0x7dd3fc, 30, 30);
-      l1.position.set(4, 4, 5);
-      const l2 = new THREE.PointLight(0x6366f1, 24, 30);
-      l2.position.set(-4, -3, 3);
+      const l1 = new THREE.PointLight(0xe0f2fe, 34, 30); l1.position.set(4, 4, 5);
+      const l2 = new THREE.PointLight(0x38bdf8, 26, 30); l2.position.set(-4, -3, 3);
       scene.add(l1, l2);
 
       let drag = false, px = 0, py = 0;
@@ -693,15 +695,11 @@
         px = e.clientX; py = e.clientY;
       });
 
-      function loop() {
+      (function loop() {
         requestAnimationFrame(loop);
-        if (!drag) {
-          mesh.rotation.y += 0.008;
-          mesh.rotation.x += 0.004;
-        }
+        if (!drag) { mesh.rotation.y += 0.009; mesh.rotation.x += 0.005; }
         renderer.render(scene, camera);
-      }
-      loop();
+      })();
 
       window.addEventListener('resize', () => {
         if (!el.clientWidth || !el.clientHeight) return;
@@ -711,37 +709,10 @@
       });
     }
 
-    createMini3D('visual-produksi', new THREE.TorusKnotGeometry(1.05, 0.28, 100, 16), 0x38bdf8, true);
-    createMini3D('visual-stok', new THREE.BoxGeometry(1.65, 1.65, 1.65, 3, 3, 3), 0x60a5fa, true);
-    createMini3D('visual-qc', new THREE.IcosahedronGeometry(1.35, 1), 0x34d399, true);
-    createMini3D('visual-laporan', new THREE.OctahedronGeometry(1.4, 0), 0x818cf8, false);
-
-    // 3. 3D TILT & GLARE DI TIAP KARTU
-    document.querySelectorAll('.glass-panel').forEach((card) => {
-      const glare = card.querySelector('.glare');
-      card.addEventListener('mousemove', (e) => {
-        const r = card.getBoundingClientRect();
-        const x = e.clientX - r.left;
-        const y = e.clientY - r.top;
-        const rx = ((y - r.height / 2) / (r.height / 2)) * -2;
-        const ry = ((x - r.width / 2) / (r.width / 2)) * 2;
-        card.style.transform = `perspective(1400px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-        if (glare) {
-          glare.style.background = `radial-gradient(circle at ${(x / r.width) * 100}% ${(y / r.height) * 100}%, rgba(56, 189, 248, 0.14), transparent 55%)`;
-        }
-      });
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = 'perspective(1400px) rotateX(0deg) rotateY(0deg)';
-      });
-    });
-
-    // 4. SCROLL REVEAL
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) en.target.classList.add('show');
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach((el) => obs.observe(el));
+    createMini3D('visual-produksi', new THREE.TorusKnotGeometry(1.05, 0.28, 100, 16), 0x7dd3fc, true);
+    createMini3D('visual-stok', new THREE.BoxGeometry(1.65, 1.65, 1.65, 3, 3, 3), 0x93c5fd, true);
+    createMini3D('visual-qc', new THREE.IcosahedronGeometry(1.35, 1), 0x6ee7b7, true);
+    createMini3D('visual-laporan', new THREE.OctahedronGeometry(1.4, 0), 0xc4b5fd, false);
   </script>
 
   <script src="app.js"></script>
