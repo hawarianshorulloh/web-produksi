@@ -28,7 +28,7 @@
   <main class="container">
     <!-- Hero Section -->
     <section class="hero">
-      <div class="hero-content">
+      <div class="hero-visual" id="canvas-3d" style="height: 320px; cursor: grab;"></div>
         <span class="pill">Smart Production System</span>
         <h1>Kendali Produksi <span>Modern & Elegan</span></h1>
         <p class="hero-sub">
@@ -107,7 +107,82 @@
       </div>
     </div>
   </main>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+  const container = document.getElementById('canvas-3d');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+  camera.position.z = 5;
 
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  container.appendChild(renderer.domElement);
+
+  // Objek 3D utama (Icosahedron wireframe glowing biru)
+  const geo = new THREE.IcosahedronGeometry(1.5, 1);
+  const mat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, wireframe: true });
+  const mesh = new THREE.Mesh(geo, mat);
+  scene.add(mesh);
+
+  // Inti dalam solid transparan
+  const innerGeo = new THREE.IcosahedronGeometry(0.9, 0);
+  const innerMat = new THREE.MeshStandardMaterial({
+    color: 0x2563eb,
+    roughness: 0.2,
+    metalness: 0.8
+  });
+  const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+  scene.add(innerMesh);
+
+  // Lampu agar efek 3D mengilap
+  const light = new THREE.PointLight(0x93c5fd, 20, 100);
+  light.position.set(5, 5, 5);
+  scene.add(light);
+
+  // Interaksi klik / geser mouse
+  let isDragging = false;
+  let prevX = 0, prevY = 0;
+
+  container.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    prevX = e.clientX;
+    prevY = e.clientY;
+    container.style.cursor = 'grabbing';
+  });
+  window.addEventListener('mouseup', () => {
+    isDragging = false;
+    container.style.cursor = 'grab';
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - prevX;
+    const dy = e.clientY - prevY;
+    mesh.rotation.y += dx * 0.01;
+    mesh.rotation.x += dy * 0.01;
+    innerMesh.rotation.y -= dx * 0.015;
+    prevX = e.clientX;
+    prevY = e.clientY;
+  });
+
+  // Loop animasi
+  function animate() {
+    requestAnimationFrame(animate);
+    if (!isDragging) {
+      mesh.rotation.y += 0.005;
+      mesh.rotation.x += 0.003;
+      innerMesh.rotation.y -= 0.008;
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // Biar responsif saat layar diubah ukuran
+  window.addEventListener('resize', () => {
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+</script>
   <script src="app.js"></script>
 </body>
 </html>
