@@ -10,10 +10,10 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     :root {
-      --border: rgba(125, 211, 252, 0.22);
+      --border: rgba(125, 211, 252, 0.26);
       --accent: #38bdf8;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #cbd5e1;
     }
 
     * { box-sizing: border-box; }
@@ -37,6 +37,26 @@
       z-index: 100;
     }
 
+    /* VIDEO BACKGROUND UTAMA SELURUH WEBSITE */
+    .bg-video-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -3;
+      overflow: hidden;
+      background: #020611;
+    }
+
+    .bg-video-wrap video,
+    .bg-video-wrap canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Layer 3D tipis di atas video */
     #world-3d {
       position: fixed;
       inset: 0;
@@ -44,14 +64,17 @@
       height: 100vh;
       z-index: -2;
       pointer-events: none;
+      opacity: 0.55;
     }
 
-    .vignette {
+    .bg-overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, transparent 35%, rgba(2, 6, 17, 0.78) 100%);
-      pointer-events: none;
       z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(8, 22, 48, 0.42), rgba(2, 6, 17, 0.84)),
+        linear-gradient(180deg, rgba(2, 6, 17, 0.55) 0%, rgba(2, 6, 17, 0.78) 100%);
     }
 
     .navbar {
@@ -67,7 +90,7 @@
       align-items: center;
       border-radius: 999px;
       background: rgba(6, 13, 28, 0.65);
-      border: 1px solid rgba(148, 197, 255, 0.18);
+      border: 1px solid rgba(148, 197, 255, 0.2);
       backdrop-filter: blur(18px);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
@@ -105,29 +128,57 @@
     }
 
     .scene {
-      min-height: 100vh;
+      min-height: 96vh;
       display: flex;
       align-items: center;
-      padding: 110px 0 60px;
+      padding: 110px 0 50px;
+      perspective: 1600px;
     }
 
+    /* KOTAK 3D INTERAKTIF */
     .glass-panel {
       position: relative;
       width: 100%;
       border-radius: 28px;
       padding: 44px;
-      background: linear-gradient(135deg, rgba(10, 22, 44, 0.68), rgba(4, 10, 22, 0.78));
+      background: linear-gradient(145deg, rgba(12, 26, 54, 0.56), rgba(4, 10, 22, 0.72));
       border: 1px solid var(--border);
-      backdrop-filter: blur(22px);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(18px);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(56, 189, 248, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
       overflow: hidden;
     }
 
+    .glass-panel:hover {
+      border-color: rgba(125, 211, 252, 0.5);
+      box-shadow:
+        0 38px 95px rgba(0, 0, 0, 0.72),
+        0 0 38px rgba(56, 189, 248, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .glare-3d {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 0;
+    }
+
+    .glass-panel:hover .glare-3d { opacity: 1; }
+    .glass-panel > *:not(.glare-3d) { position: relative; z-index: 1; }
+
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
+      grid-template-columns: 1.12fr 0.88fr;
       gap: 36px;
       align-items: center;
+      transform-style: preserve-3d;
     }
 
     .eyebrow {
@@ -159,56 +210,60 @@
     .sub { color: var(--muted); font-size: 0.96rem; line-height: 1.65; margin: 0 0 26px; }
     .actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
-    /* Kotak Hero: video/ilustrasi bergerak di dalam + cutout model tanpa kotak background */
-    .hero-stage-box {
+    /* MODEL CUTOUT TANPA KOTAK / TANPA BACKGROUND */
+    .model-free {
       position: relative;
-      height: 410px;
-      border-radius: 24px;
-      overflow: hidden;
-      border: 1px solid rgba(125, 211, 252, 0.32);
-      background: radial-gradient(circle at 60% 25%, rgba(56, 189, 248, 0.25), rgba(4, 10, 22, 0.92));
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transform: translateZ(48px);
+      pointer-events: none;
     }
 
-    .hero-stage-box video,
-    .hero-stage-box canvas.motion-layer {
+    .model-free::before {
+      content: "";
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      bottom: 8%;
+      width: 72%;
+      height: 56%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.32), transparent 70%);
+      filter: blur(26px);
+      z-index: 0;
     }
 
-    .owner-cutout {
+    .owner-cutout-free {
       position: relative;
-      z-index: 2;
-      height: 92%;
-      max-width: 88%;
-      display: block;
-      margin: 32px auto 0;
+      z-index: 1;
+      width: 100%;
+      max-height: 440px;
       object-fit: contain;
-      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.28));
-      animation: floatModel 4.5s ease-in-out infinite;
+      /* Menghilangkan latar putih pada cutout agar menyatu dengan background gelap */
+      mix-blend-mode: lighten;
+      -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.85)) contrast(1.05);
+      animation: floatModel 4.8s ease-in-out infinite;
     }
 
     @keyframes floatModel {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-8px); }
+      50% { transform: translateY(-9px); }
     }
 
-    .photo-badge {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      z-index: 3;
-      padding: 8px 14px;
+    .model-tag {
+      position: relative;
+      z-index: 2;
+      margin-top: -10px;
+      padding: 6px 14px;
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 600;
       color: #e0f2fe;
-      background: rgba(4, 10, 22, 0.78);
+      background: rgba(6, 15, 32, 0.72);
       border: 1px solid rgba(125, 211, 252, 0.35);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(8px);
     }
 
     .split { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
@@ -221,9 +276,10 @@
       height: 310px;
       border-radius: 22px;
       border: 1px solid rgba(125, 211, 252, 0.25);
-      background: radial-gradient(circle at center, rgba(30, 64, 175, 0.25), rgba(3, 8, 18, 0.65));
+      background: radial-gradient(circle at center, rgba(30, 64, 175, 0.22), rgba(3, 8, 18, 0.55));
       position: relative;
       overflow: hidden;
+      transform: translateZ(28px);
     }
 
     .form-stack { display: flex; flex-direction: column; gap: 12px; }
@@ -236,7 +292,7 @@
       padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(3, 8, 18, 0.78);
+      background: rgba(3, 8, 18, 0.76);
       color: #fff;
       font-family: inherit;
       font-size: 0.92rem;
@@ -263,7 +319,7 @@
       padding: 16px;
       border-radius: 14px;
       background: rgba(2, 7, 16, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 0.9rem;
       line-height: 1.75;
     }
@@ -288,15 +344,24 @@
     @media (max-width: 900px) {
       .hero-grid, .split, .split.reverse { grid-template-columns: 1fr; }
       .glass-panel { padding: 26px 20px; }
-      .hero-stage-box { height: 340px; }
       .mini-3d { height: 240px; }
+      .model-free { transform: none; }
     }
   </style>
 </head>
 <body>
   <div id="scroll-progress"></div>
+
+  <!-- MP4 SEBAGAI BACKGROUND UTAMA SELURUH WEBSITE -->
+  <div class="bg-video-wrap">
+    <video id="bgVideo" autoplay loop muted playsinline>
+      <source src="hero-anim.mp4" type="video/mp4" />
+    </video>
+    <canvas id="bgFallbackCanvas"></canvas>
+  </div>
+
   <div id="world-3d"></div>
-  <div class="vignette"></div>
+  <div class="bg-overlay"></div>
 
   <header class="navbar">
     <div class="brand"><span class="dot"></span><span>PT UIN SUNAN GUNUNG DJATI</span></div>
@@ -311,33 +376,31 @@
 
   <main class="scrolly">
     <section id="hero" class="scene">
-      <div class="glass-panel">
+      <div class="glass-panel tilt-3d">
+        <div class="glare-3d"></div>
         <div class="hero-grid">
           <div>
-            <span class="eyebrow">● Auto-Motion 3D Production Engine</span>
+            <span class="eyebrow">● 3D Video Backdrop Production Engine</span>
             <h1>MANAJEMEN SISTEM PRODUKSI INDUSTRI</h1>
             <p class="meta"><strong>PT UIN Sunan Gunung Djati</strong><br />Owner: <strong>Hawari Anshorulloh</strong></p>
-            <p class="sub">Background 3D bergerak otomatis tanpa perlu digeser, dilengkapi ilustrasi/video bergerak di dalam panel utama.</p>
+            <p class="sub">Background video bergerak otomatis di seluruh halaman, setiap panel 3D interaktif, dan model owner tampil bebas tanpa kotak.</p>
             <div class="actions">
               <a href="#produksi" class="btn-primary">Jelajahi Sistem ↓</a>
               <a href="#laporan-sec" class="btn-ghost">Cek Laporan</a>
             </div>
           </div>
 
-          <div class="hero-stage-box">
-            <video id="heroVideo" autoplay loop muted playsinline>
-              <source src="hero-anim.mp4" type="video/mp4" />
-            </video>
-            <canvas id="heroMotionCanvas" class="motion-layer"></canvas>
-            <img src="owner-cutout.png" alt="Hawari Anshorulloh" class="owner-cutout" />
-            <div class="photo-badge">Owner • Hawari Anshorulloh</div>
+          <div class="model-free">
+            <img src="owner-cutout.png" alt="Hawari Anshorulloh" class="owner-cutout-free" />
+            <div class="model-tag">Owner • Hawari Anshorulloh</div>
           </div>
         </div>
       </div>
     </section>
 
     <section id="produksi" class="scene">
-      <div class="glass-panel">
+      <div class="glass-panel tilt-3d">
+        <div class="glare-3d"></div>
         <div class="split">
           <div>
             <span class="section-tag">Scene 01 • Operasional Harian</span>
@@ -362,7 +425,8 @@
     </section>
 
     <section id="stok" class="scene">
-      <div class="glass-panel">
+      <div class="glass-panel tilt-3d">
+        <div class="glare-3d"></div>
         <div class="split reverse">
           <div class="mini-3d" id="visual-stok"></div>
           <div>
@@ -380,7 +444,8 @@
     </section>
 
     <section id="qc" class="scene">
-      <div class="glass-panel">
+      <div class="glass-panel tilt-3d">
+        <div class="glare-3d"></div>
         <div class="split">
           <div>
             <span class="section-tag">Scene 03 • Inspeksi Kualitas</span>
@@ -398,7 +463,8 @@
     </section>
 
     <section id="laporan-sec" class="scene">
-      <div class="glass-panel">
+      <div class="glass-panel tilt-3d">
+        <div class="glare-3d"></div>
         <div class="split reverse">
           <div class="mini-3d" id="visual-laporan"></div>
           <div>
@@ -420,40 +486,61 @@
 
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
-    // 1. Background 3D bergerak otomatis tanpa perlu digerakin
+    // Fallback canvas background jika hero-anim.mp4 belum di-upload
+    (() => {
+      const video = document.getElementById('bgVideo');
+      const canvas = document.getElementById('bgFallbackCanvas');
+      const ctx = canvas.getContext('2d');
+      let playing = false;
+      video.addEventListener('playing', () => { playing = true; canvas.style.display = 'none'; });
+      video.addEventListener('error', () => { video.style.display = 'none'; });
+
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+
+      let t = 0;
+      function draw() {
+        requestAnimationFrame(draw);
+        if (playing) return;
+        t += 0.01;
+        const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        g.addColorStop(0, '#040b1a');
+        g.addColorStop(0.5, '#0b2242');
+        g.addColorStop(1, '#020611');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          for (let x = 0; x <= canvas.width; x += 24) {
+            const y = canvas.height * (0.2 + i * 0.13) + Math.sin(x * 0.006 + t + i) * 32;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(56, 189, 248, ${0.08 + i * 0.025})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+      draw();
+    })();
+
+    // Overlay 3D auto-motion + scroll progress
     (() => {
       const wrap = document.getElementById('world-3d');
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x020611, 0.04);
       const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(0, 1.2, 10);
-
+      camera.position.set(0, 1, 10);
       const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       wrap.appendChild(renderer.domElement);
 
-      const rings = [];
-      for (let i = 0; i < 6; i++) {
-        const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(4.2 + (i % 2) * 1.1, 0.035, 16, 72),
-          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0x6366f1, transparent: true, opacity: 0.25 })
-        );
-        ring.position.z = -i * 6;
-        scene.add(ring);
-        rings.push(ring);
-      }
-
-      const pCount = 800;
+      const pCount = 500;
       const pPos = new Float32Array(pCount * 3);
-      for (let i = 0; i < pCount; i++) {
-        pPos[i * 3] = (Math.random() - 0.5) * 32;
-        pPos[i * 3 + 1] = (Math.random() - 0.5) * 24;
-        pPos[i * 3 + 2] = -Math.random() * 50 + 10;
-      }
+      for (let i = 0; i < pCount * 3; i++) pPos[i] = (Math.random() - 0.5) * 28;
       const pGeo = new THREE.BufferGeometry();
       pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-      const stars = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.06, transparent: true, opacity: 0.78 }));
+      const stars = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.06, transparent: true, opacity: 0.7 }));
       scene.add(stars);
 
       const progressBar = document.getElementById('scroll-progress');
@@ -467,13 +554,8 @@
       function animate() {
         requestAnimationFrame(animate);
         t += 0.008;
-        camera.position.x = Math.sin(t * 0.6) * 1.3;
-        camera.position.y = 1.2 + Math.cos(t * 0.45) * 0.65;
-        camera.position.z = 10 - scrollRatio * 22 + Math.sin(t * 0.35) * 0.8;
-        camera.lookAt(0, 0, camera.position.z - 12);
-
-        rings.forEach((r, idx) => { r.rotation.z += idx % 2 === 0 ? 0.003 : -0.0025; });
-        stars.rotation.y += 0.0008;
+        stars.rotation.y += 0.0012;
+        camera.position.z = 10 - scrollRatio * 14 + Math.sin(t * 0.4) * 0.6;
         renderer.render(scene, camera);
       }
       animate();
@@ -485,46 +567,26 @@
       });
     })();
 
-    // 2. Ilustrasi bergerak otomatis di dalam kotak hero (fallback jika hero-anim.mp4 belum ada)
-    (() => {
-      const video = document.getElementById('heroVideo');
-      const canvas = document.getElementById('heroMotionCanvas');
-      const ctx = canvas.getContext('2d');
-      let hasVideo = false;
-      video.addEventListener('playing', () => { hasVideo = true; canvas.style.opacity = '0.25'; });
-      video.addEventListener('error', () => { video.style.display = 'none'; });
-
-      function resize() {
-        const r = canvas.parentElement.getBoundingClientRect();
-        canvas.width = r.width;
-        canvas.height = r.height;
-      }
-      resize();
-      window.addEventListener('resize', resize);
-
-      let wave = 0;
-      function draw() {
-        requestAnimationFrame(draw);
-        if (hasVideo) return;
-        wave += 0.02;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Gelombang & garis data bergerak di belakang model
-        for (let i = 0; i < 4; i++) {
-          ctx.beginPath();
-          for (let x = 0; x <= canvas.width; x += 12) {
-            const y = canvas.height * (0.35 + i * 0.14) + Math.sin(x * 0.018 + wave + i) * 18;
-            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = `rgba(56, 189, 248, ${0.14 + i * 0.04})`;
-          ctx.lineWidth = 2;
-          ctx.stroke();
+    // Efek 3D Tilt & Glare di setiap kotak/panel
+    document.querySelectorAll('.tilt-3d').forEach((panel) => {
+      const glare = panel.querySelector('.glare-3d');
+      panel.addEventListener('mousemove', (e) => {
+        const r = panel.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rx = (0.5 - py) * 7;
+        const ry = (px - 0.5) * 7;
+        panel.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(10px)`;
+        if (glare) {
+          glare.style.background = `radial-gradient(circle at ${px * 100}% ${py * 100}%, rgba(125, 211, 252, 0.2), transparent 55%)`;
         }
-      }
-      draw();
-    })();
+      });
+      panel.addEventListener('mouseleave', () => {
+        panel.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+      });
+    });
 
-    // 3. Auto-rotate 3D di setiap modul (tanpa perlu digerakin)
+    // Mini 3D per modul
     function createMini3D(id, geometry, colorHex, wireframe = true) {
       const el = document.getElementById(id);
       const scene = new THREE.Scene();
